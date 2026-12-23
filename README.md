@@ -1,0 +1,102 @@
+# YieldLab
+
+An interactive educational tool for visualizing yield criteria and exploring the influence of constitutive parameters on the plastic behaviour of materials.
+
+YieldLab provides an interactive environment for investigating the relationship between constitutive parameters, yield surface geometry and directional material properties.
+
+The application runs directly in a web browser without installation or external dependencies.
+
+## Available yield criteria
+
+| Yield criterion | Authors | Year |
+|---|---|---|
+| CPB06 | Cazacu, Plunkett and Barlat | 2006 |
+
+## Features
+
+- Interactive adjustment of constitutive parameters
+- Two-dimensional yield loci
+- Interactive three-dimensional yield surfaces
+- Constant shear stress sections
+- Associated plastic flow visualization
+- Directional yield stresses in tension and compression
+- Directional Lankford coefficients (r-values)
+- Material comparison
+- CSV dataset import
+- PNG and CSV export
+- Offline operation
+
+## Getting started
+
+Clone the repository or download its contents.
+
+```bash
+git clone https://github.com/DaJaCruz/YieldLab.git
+```
+
+Open `index.html` in a modern web browser.
+
+All numerical calculations are performed locally using JavaScript.
+
+## CPB06 yield criterion
+
+The Cazacu–Plunkett–Barlat criterion describes orthotropic yielding and tension–compression asymmetry through a linear transformation of the deviatoric stress tensor.
+
+$$
+\boldsymbol{\Sigma}=\mathbb{C}:\mathbf{s}
+$$
+
+The equivalent stress is defined as
+
+$$
+\bar{\sigma}=B\left[
+\sum_{i=1}^{3}
+\left(|\Sigma_i|-k\Sigma_i\right)^a
+\right]^{1/a}
+$$
+
+| Parameter | Description |
+|---|---|
+| $a$ | Yield criterion exponent |
+| $k$ | Strength differential parameter |
+| $\mathbb{C}$ | Linear transformation tensor |
+| $B$ | Normalization coefficient |
+| $\sigma_0$ | Reference yield stress |
+
+The current implementation considers plane-stress conditions.
+
+## Example dataset
+
+An illustrative dataset containing eight materials is available in [YieldLab_example.csv](examples/YieldLab_example.csv).
+
+| Material | a | k | Description |
+|---|---:|---:|---|
+| 1 | 2 | 0.00 | von Mises reference |
+| 2 | 4 | 0.00 | Isotropic |
+| 3 | 6 | 0.00 | Isotropic |
+| 4 | 8 | 0.00 | Isotropic |
+| 5 | 6 | 0.25 | Positive strength differential parameter |
+| 6 | 6 | -0.25 | Negative strength differential parameter |
+| 7 | 6 | 0.00 | Orthotropic |
+| 8 | 6 | 0.12 | Orthotropic with strength differential |
+
+All example materials use a reference yield stress of 400 MPa.
+
+## Numerical implementation
+
+The CPB06 equivalent stress is evaluated directly in JavaScript.
+Numerical differentiation is used to calculate the plastic flow gradient and Lankford coefficients.
+
+Direct numerical verification against the original [UMMDp](https://github.com/migueljgoliveira/unified-material-model-driver-for-plasticity) Fortran implementation is pending.
+
+## Reference
+
+Cazacu, O., Plunkett, B., & Barlat, F. (2006). Orthotropic yield criterion for hexagonal close packed metals. *International Journal of Plasticity, 22*(7), 1171–1194.
+
+## Author
+
+**Daniel J. Cruz**
+
+University of Aveiro, Portugal
+
+[djcruz@ua.pt](mailto:djcruz@ua.pt)

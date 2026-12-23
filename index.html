@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YieldLab — CPB06 Interactive Explorer</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#f1f4f8;
+ --ink:#222529;
+ --muted:#62676b;
+ --blue:#005A8D;
+ --teal:#397568;
+ --orange:#C65D21;
+ --border:#dfe6ee;
+}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--ink);
+ font-family:Inter,Segoe UI,Arial,sans-serif;
+ font-size:14px;
+}
+header{
+ background:#202328;
+ color:white;
+ padding:20px 30px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ flex-wrap:wrap;
+}
+.logo{font-size:29px;font-weight:700;letter-spacing:-1px}
+.logo span{color:#54d7c3}
+.subtitle{color:#b6c8dc;font-size:12px;margin-top:5px}
+.badge{
+ font-size:11px;
+ border:1px solid #53677d;
+ padding:8px 13px;
+ border-radius:20px;
+ letter-spacing:1px;
+}
+main{
+ display:grid;
+ grid-template-columns:310px minmax(0,1fr);
+ gap:20px;
+ max-width:1800px;
+ margin:auto;
+ padding:22px;
+}
+.card{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:13px;
+ padding:19px;
+ box-shadow:0 2px 6px #19314d04;
+ min-width:0;
+}
+aside{display:flex;flex-direction:column;gap:15px}
+h2{font-size:16px;margin:0 0 8px}
+h3{
+ margin:0 0 15px;
+ color:var(--muted);
+ font-size:11px;
+ letter-spacing:1.6px;
+ text-transform:uppercase;
+}
+.small{font-size:12px;color:var(--muted);line-height:1.6}
+.control{margin:17px 0}
+.control label{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:8px;
+}
+output{
+ color:var(--blue);
+ background:#edf5fc;
+ padding:4px 8px;
+ border-radius:5px;
+ font-weight:600;
+}
+input[type=range]{
+ width:100%;
+ accent-color:var(--blue);
+ cursor:pointer;
+ min-width:0;
+}
+input[type=number],select{
+ width:100%;
+ padding:8px 5px;
+ border:1px solid var(--border);
+ border-radius:6px;
+ color:var(--ink);
+ background:#f8fafc;
+ font:inherit;
+ min-width:0;
+}
+.coef{
+ display:grid;
+ grid-template-columns:31px minmax(0,1fr) 73px;
+ align-items:center;
+ gap:8px;
+ margin:10px 0;
+ font-size:12px;
+}
+.coef[hidden]{display:none}
+.coef input[type=number]{
+ text-align:center;
+ padding:6px 3px;
+ font-size:12px;
+}
+summary{
+ cursor:pointer;
+ color:var(--blue);
+ font-size:12px;
+ margin:12px 0;
+}
+button{
+ border:1px solid var(--border);
+ background:white;
+ color:var(--ink);
+ padding:10px 12px;
+ border-radius:7px;
+ cursor:pointer;
+ font:inherit;
+ font-size:12px;
+ transition:.15s;
+}
+button:hover{background:#eaf3fb}
+button.primary{
+ background:var(--blue);
+ color:white;
+ border-color:var(--blue);
+}
+button.primary:hover{background:#145a8c}
+.buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.buttons button{flex:1}
+.dashboard{min-width:0}
+.metrics{
+ grid-column:1/-1;
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:16px;
+}
+.metric{text-align:center;padding:18px 10px}
+.metric strong{
+ display:block;
+ color:var(--blue);
+ font-size:28px;
+ margin:7px 0;
+ font-weight:600;
+ font-variant-numeric:tabular-nums;
+}
+.unit{font-size:12px;color:var(--muted)}
+.angle{color:var(--blue);font-weight:600}
+.plots{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:16px;
+}
+.plothead{
+ display:flex;
+ justify-content:space-between;
+ align-items:start;
+ gap:5px;
+}
+.plothead button{font-size:11px;padding:5px 8px}
+canvas{
+ width:100%;
+ height:325px;
+ display:block;
+ margin-top:8px;
+ touch-action:none;
+}
+#surface{cursor:grab}
+#surface:active{cursor:grabbing}
+#stress,#rvalue,#locus{cursor:crosshair}
+.legend{
+ display:flex;
+ gap:15px;
+ justify-content:center;
+ flex-wrap:wrap;
+ font-size:11px;
+ color:var(--muted);
+}
+.legend i{
+ display:inline-block;
+ width:18px;
+ border-top:3px solid;
+ margin-right:5px;
+ vertical-align:middle;
+}
+#warning{
+ background:#fff1df;
+ color:#945207;
+ border-radius:8px;
+ padding:12px;
+ margin-bottom:15px;
+ display:none;
+}
+#status,#referenceStatus{
+ font-size:12px;
+ color:var(--teal);
+ margin-top:12px;
+ line-height:1.5;
+}
+footer{
+ text-align:center;
+ color:var(--muted);
+ background:white;
+ border-top:1px solid var(--border);
+ padding:25px;
+ font-size:12px;
+ line-height:1.8;
+}
+footer a{color:var(--blue);text-decoration:none}
+footer a:hover{text-decoration:underline}
+@media(max-width:1050px){
+ .plots{grid-template-columns:1fr}
+ .metrics{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+ main{grid-template-columns:1fr;padding:12px}
+ header{padding:16px}
+ .metric strong{font-size:21px}
+}
+</style>
+<style id="engineering-theme">
+
+/* YieldLab Engineering Theme */
+
+:root {
+    --bg: #ffffff;
+    --ink: #222529;
+    --muted: #65696d;
+    --blue: #005A8D;
+    --teal: #397568;
+    --orange: #C65D21;
+    --border: #d3d5d7;
+}
+
+body {
+    background: #ffffff;
+    color: #222529;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Header */
+
+header {
+    background: #ffffff;
+    color: #222529;
+    padding: 21px 32px;
+    border-bottom: 2px solid #005A8D;
+    box-shadow: none;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: 650;
+    letter-spacing: -1.2px;
+    color: #202328;
+}
+
+.logo span {
+    color: #005A8D;
+}
+
+.subtitle {
+    color: #717579;
+    font-size: 12px;
+    margin-top: 5px;
+    letter-spacing: 0.1px;
+}
+
+.badge {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    color: #51565b;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+}
+
+header strong {
+    color: #25282b;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+/* Main layout */
+
+main {
+    max-width: 1850px;
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px 30px;
+}
+
+aside {
+    gap: 0;
+    align-self: start;
+    background: #f5f5f5;
+    border: 1px solid #d5d5d5;
+    border-radius: 3px;
+}
+
+.card {
+    background: #ffffff;
+    border: 1px solid #d8d8d8;
+    border-radius: 3px;
+    padding: 20px;
+    box-shadow: none;
+}
+
+aside .card {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #d5d5d5;
+    border-radius: 0;
+    padding: 19px;
+}
+
+aside .card:last-child {
+    border-bottom: none;
+}
+
+/* Typography */
+
+h2 {
+    color: #222529;
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: 0;
+    margin-bottom: 6px;
+}
+
+h3 {
+    color: #005A8D;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 1.1px;
+    margin-bottom: 18px;
+}
+
+.small {
+    color: #676b70;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.control {
+    margin: 16px 0;
+}
+
+.control label {
+    font-size: 13px;
+    color: #303438;
+    font-weight: 400;
+}
+
+/* Numerical inputs */
+
+input[type=number],
+select {
+    background: #ffffff;
+    border: 1px solid #c8cacc;
+    border-radius: 2px;
+    box-shadow: none;
+    padding: 7px;
+    color: #222529;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+input[type=number]:focus,
+select:focus {
+    outline: none;
+    border-color: #005A8D;
+    box-shadow: 0 0 0 1px #005A8D;
+}
+
+output {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 2px 0;
+    color: #005A8D;
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Sliders */
+
+input[type=range] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 18px;
+    background: transparent;
+    cursor: pointer;
+    margin: 3px 0;
+    padding: 0;
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+    height: 3px;
+    background: #c3c6c9;
+    border: none;
+    border-radius: 0;
+}
+
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 14px;
+    margin-top: -5.5px;
+    border: 1px solid #00456d;
+    border-radius: 2px;
+    background: #005A8D;
+}
+
+input[type=range]::-moz-range-track {
+    height: 3px;
+    background: #c3c6c9;
+    border: none;
+    border-radius: 0;
+}
+
+input[type=range]::-moz-range-thumb {
+    width: 11px;
+    height: 13px;
+    border: 1px solid #00456d;
+    border-radius: 2px;
+    background: #005A8D;
+}
+
+input[type=range]::-moz-range-progress {
+    background: #005A8D;
+    height: 3px;
+}
+
+input[type=range]:hover::-webkit-slider-thumb {
+    background: #C65D21;
+    border-color: #a64c18;
+}
+
+input[type=range]:hover::-moz-range-thumb {
+    background: #C65D21;
+    border-color: #a64c18;
+}
+
+input[type=checkbox] {
+    accent-color: #005A8D;
+    cursor: pointer;
+}
+
+/* Anisotropy coefficients */
+
+.coef {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 73px;
+    gap: 9px;
+    margin: 9px 0;
+    align-items: center;
+}
+
+.coef label {
+    color: #303438;
+    font-size: 14px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+}
+
+.coef input[type=number] {
+    background: #ffffff;
+    border: 1px solid #c8cacc;
+    padding: 5px 3px;
+    font-size: 12px;
+    text-align: center;
+}
+
+.coef[hidden] {
+    display: none !important;
+}
+
+summary {
+    color: #005A8D;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Buttons */
+
+button {
+    background: #ffffff;
+    border: 1px solid #bfc3c6;
+    color: #303438;
+    border-radius: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 9px 12px;
+    box-shadow: none;
+    transition: background 0.15s;
+}
+
+button:hover {
+    background: #e8edf0;
+    border-color: #8d999f;
+}
+
+button.primary {
+    background: #005A8D;
+    border-color: #005A8D;
+    color: #ffffff;
+}
+
+button.primary:hover {
+    background: #00466e;
+    border-color: #00466e;
+}
+
+.buttons {
+    gap: 8px;
+    margin-top: 13px;
+}
+
+input[type=file] {
+    font-size: 12px;
+    color: #55595d;
+}
+
+input[type=file]::file-selector-button {
+    background: white;
+    color: #303438;
+    padding: 7px 10px;
+    border: 1px solid #bfc3c6;
+    border-radius: 2px;
+    cursor: pointer;
+    margin-right: 8px;
+}
+
+/* Scientific plots */
+
+.plots {
+    gap: 18px;
+}
+
+.plots > .card {
+    background: #ffffff;
+    border: 1px solid #d8d8d8;
+}
+
+.plothead {
+    border-bottom: 1px solid #e4e4e4;
+    padding-bottom: 12px;
+    margin-bottom: 10px;
+}
+
+.plothead button {
+    background: transparent;
+    border: 1px solid #d2d2d2;
+    border-radius: 2px;
+    color: #55595d;
+    font-size: 11px;
+    padding: 5px 9px;
+}
+
+.plothead button:hover {
+    border-color: #005A8D;
+    color: #005A8D;
+}
+
+canvas {
+    background: #ffffff;
+    margin-top: 8px;
+    height: 330px;
+}
+
+.legend {
+    color: #4b5054;
+    font-size: 12px;
+    gap: 18px;
+    margin-top: 8px;
+}
+
+.legend i {
+    width: 22px;
+    border-top-width: 2px;
+}
+
+#pointInfo {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Numerical results */
+
+.metrics {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: #f5f5f5;
+    border-top: 1px solid #c8cacc;
+    border-bottom: 1px solid #c8cacc;
+    gap: 0;
+    margin: 0;
+}
+
+.metric {
+    background: transparent;
+    border: none;
+    border-right: 1px solid #d5d5d5;
+    border-radius: 0;
+    padding: 19px 10px;
+    text-align: center;
+}
+
+.metric:last-child {
+    border-right: none;
+}
+
+.metric .small {
+    font-size: 12px;
+    color: #505458;
+    font-weight: 500;
+}
+
+.metric strong {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 29px;
+    color: #202328;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+    margin: 6px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.metric .unit {
+    font-size: 12px;
+    color: #676b70;
+}
+
+.angle,
+.selected-angle {
+    color: #005A8D;
+    font-weight: 500;
+}
+
+/* Status and warnings */
+
+#status,
+#referenceStatus {
+    color: #005A8D;
+    font-size: 12px;
+}
+
+#warning {
+    background: #fff7ee;
+    color: #984814;
+    border: 1px solid #e4c7ac;
+    border-left: 3px solid #C65D21;
+    border-radius: 2px;
+}
+
+/* Footer */
+
+footer {
+    background: #ffffff;
+    border-top: 1px solid #c8cacc;
+    color: #72767a;
+    padding: 22px;
+    line-height: 1.7;
+}
+
+footer a {
+    color: #005A8D;
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive layout */
+
+@media(max-width:1050px) {
+    .plots {
+        grid-template-columns: 1fr;
+    }
+
+    .metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .metric:nth-child(2) {
+        border-right: none;
+    }
+
+    .metric:nth-child(-n+2) {
+        border-bottom: 1px solid #d5d5d5;
+    }
+}
+
+@media(max-width:700px) {
+    main {
+        grid-template-columns: 1fr;
+        padding: 12px;
+        gap: 15px;
+    }
+
+    header {
+        padding: 16px;
+    }
+
+    .metric strong {
+        font-size: 22px;
+    }
+
+    canvas {
+        height: 290px;
+    }
+}
+
+</style>
+<style>
+
+.locus-controls {
+    margin-top: 18px;
+    padding: 14px 5px 0;
+    border-top: 1px solid #dedede;
+}
+
+.locus-controls .control {
+    margin: 0 0 8px;
+}
+
+.locus-controls .control label {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.locus-controls input[type=range] {
+    width: 100%;
+}
+
+.locus-controls .small {
+    font-size: 12px;
+}
+
+#pointInfo {
+    text-align: center;
+    color: #55595d;
+    margin: 12px 0 0;
+    font-size: 12px;
+}
+
+</style>
+<style id="shear-section-theme">
+
+.shear-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 17px 0 0;
+    padding: 15px 0 0;
+    border-top: 1px solid #dedede;
+}
+
+.shear-row {
+    grid-template-columns: max-content minmax(0,1fr) 58px;
+    gap: 12px;
+}
+
+.shear-row output {
+    width: 58px;
+    color: #C65D21;
+    font-weight: 600;
+}
+
+.shear-row .math-angle {
+    font-size: 15px;
+}
+
+.shear-limits {
+    display: flex;
+    justify-content: space-between;
+    color: #777777;
+    font-size: 11px;
+    padding: 0 3px;
+    font-variant-numeric: tabular-nums;
+}
+
+.shear-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f5f5f5;
+    border: 1px solid #e5e5e5;
+    border-radius: 2px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #41464a;
+    min-height: 39px;
+}
+
+.shear-actions button {
+    background: white;
+    padding: 5px 10px;
+    font-size: 11px;
+    border: 1px solid #c8cacc;
+}
+
+.shear-actions button:hover {
+    color: #C65D21;
+    border-color: #C65D21;
+}
+
+#shearMPa {
+    font-variant-numeric: tabular-nums;
+}
+
+#shearSection::-webkit-slider-thumb {
+    background: #C65D21;
+    border-color: #a64c18;
+}
+
+#shearSection::-moz-range-thumb {
+    background: #C65D21;
+    border-color: #a64c18;
+}
+
+#shearSection::-moz-range-progress {
+    background: #C65D21;
+}
+
+@media(max-width:700px) {
+    .shear-row {
+        gap: 7px;
+        grid-template-columns: max-content minmax(0,1fr) 50px;
+    }
+
+    .shear-row output {
+        width: 50px;
+        font-size: 12px;
+    }
+
+    .shear-row .math-angle {
+        font-size: 13px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+ <div>
+  <div class="logo">Yield<span>Lab</span></div>
+  <div class="subtitle">Interactive plasticity and material modelling</div>
+ </div>
+ <div class="badge">CPB06 / PLANE STRESS</div>
+ <div>
+  <strong>ReachOptimum</strong>
+  <div class="subtitle">Computational Plasticity · v0.4</div>
+ </div>
+</header>
+
+<main>
+<aside>
+
+<section class="card">
+ <h3>01 / Material model</h3>
+
+ <select id="preset">
+  <option value="custom">Custom material</option>
+  <option value="mises">Isotropic · von Mises</option>
+  <option value="iso6">Isotropic · CPB06 a = 6</option>
+  <option value="asym">Isotropic · Strength differential</option>
+  <option value="ortho">Orthotropic · Example</option>
+ </select>
+
+ <div class="control">
+  <label>Exponent a <output id="av"></output></label>
+  <input id="a" type="range" min="2" max="12" step="1" value="6">
+ </div>
+
+ <div class="control">
+  <label>Asymmetry k <output id="kv"></output></label>
+  <input id="k" type="range" min="-.95" max=".95" step=".01" value=".12">
+ </div>
+
+ <div class="control">
+  <label>Reference yield stress (MPa)</label>
+  <input id="sigma0" type="number" min=".01" step="10" value="400">
+ </div>
+
+ <div class="small">
+  Reference stress in uniaxial tension along the rolling direction.
+ </div>
+</section>
+
+<section class="card">
+ <h3>02 / Anisotropy parameters</h3>
+
+ <label class="small">
+  <input type="checkbox" id="symmetric" checked>
+  Enforce matrix symmetry
+ </label>
+
+ <div id="matrix"></div>
+
+ <details id="advanced">
+  <summary>Advanced parameters</summary>
+  <div id="extra"></div>
+  <div class="small">
+   C44 and C55 do not affect the current plane-stress
+   representation. C66 controls in-plane shear.
+  </div>
+ </details>
+
+ <div class="buttons">
+  <button onclick="identity()">Identity</button>
+  <button onclick="randomize()">Randomize</button>
+ </div>
+</section>
+
+<section class="card">
+ <h3>03 / Loading direction</h3>
+
+ <div class="control">
+  <label>Orientation θ <output id="tv"></output></label>
+  <input id="theta" type="range" min="0" max="90" value="45">
+ </div>
+
+ 
+
+ 
+
+ <div class="buttons">
+  <button class="primary" onclick="saveReference()">Compare</button>
+  <button onclick="clearReference()">Clear</button>
+ </div>
+
+ <div id="referenceStatus"></div>
+
+ <div class="buttons">
+  <button onclick="resetAll()">Reset material</button>
+ </div>
+</section>
+
+<section class="card">
+ <h3>04 / Dataset</h3>
+
+ <input type="file" id="file" accept=".csv" style="width:100%">
+
+ <div class="control">
+  <label>Material number</label>
+  <input id="sample" type="number" min="1" value="1" disabled>
+ </div>
+
+ <div class="buttons">
+  <button onclick="changeSample(-1)">Previous</button>
+  <button onclick="changeSample(1)">Next</button>
+ </div>
+
+ <div class="buttons">
+  <button onclick="exportCSV()">Export curves</button>
+ </div>
+
+ <div id="status">No dataset loaded</div>
+</section>
+
+</aside>
+
+<div class="dashboard">
+
+<div id="warning"></div>
+
+<div class="plots">
+
+<section class="card">
+ <div class="plothead">
+  <div>
+   <h2>Yield locus</h2>
+   <div class="small" id="locusSubtitle">Normalized stress space · σ₁₂ / σ₀ = 0.000</div>
+  </div>
+  <button onclick="savePlot('locus')">PNG</button>
+ </div>
+
+ <canvas id="locus"></canvas>
+
+ <div class="legend">
+  <span><i style="color:#005A8D"></i>CPB06</span>
+  <span><i style="color:#909497"></i>von Mises</span>
+  <span><i style="color:#397568"></i>Plastic flow</span>
+  <span><i style="color:#C65D21"></i>Reference</span>
+ </div>
+
+ 
+<div class="locus-controls">
+  <div class="control">
+  <label>Locus direction φ <output id="pv"></output></label>
+  <input id="phi" type="range" min="0" max="360" value="35">
+ </div>
+  <label class="small">
+  <input type="checkbox" id="normal" checked>
+  Show associated flow direction
+ </label>
+</div>
+
+<p class="small" id="pointInfo"></p>
+</section>
+
+<section class="card">
+ <div class="plothead">
+  <div>
+   <h2>3D yield surface</h2>
+   <div class="small">Drag to rotate · Double-click to reset</div>
+  </div>
+  <button onclick="savePlot('surface')">PNG</button>
+ </div>
+
+ <canvas id="surface"></canvas>
+
+ <div class="legend">
+  <span>σ₁₁ / σ₀</span>
+  <span>σ₂₂ / σ₀</span>
+  <span>σ₁₂ / σ₀</span>
+ </div>
+
+ 
+<div class="shear-controls">
+
+    <div class="angle-row shear-row">
+
+        <label for="shearSection">
+            Shear stress
+            <span class="math-angle">σ₁₂ / σ₀</span>
+        </label>
+
+        <input
+            id="shearSection"
+            type="range"
+            min="-1000"
+            max="1000"
+            step="1"
+            value="0">
+
+        <output id="shearValue">0.000</output>
+
+    </div>
+
+    <div class="shear-limits">
+        <span id="shearMin"></span>
+        <span>0</span>
+        <span id="shearMax"></span>
+    </div>
+
+    <div class="shear-actions">
+        <span id="shearMPa">σ₁₂ = 0.0 MPa</span>
+        <button onclick="resetShear()">Reset shear</button>
+    </div>
+
+</div>
+
+</section>
+
+<div class="metrics">
+
+ <div class="card metric">
+  <div class="small">Tensile yield stress</div>
+  <strong id="mt">–</strong>
+  <div class="unit">MPa · <span class="angle"></span></div>
+ </div>
+
+ <div class="card metric">
+  <div class="small">Compressive yield stress</div>
+  <strong id="mc">–</strong>
+  <div class="unit">MPa · <span class="angle"></span></div>
+ </div>
+
+ <div class="card metric">
+  <div class="small">Lankford coefficient</div>
+  <strong id="mr">–</strong>
+  <div class="unit">r-value · <span class="angle"></span></div>
+ </div>
+
+ <div class="card metric">
+  <div class="small">Pure shear yield stress</div>
+  <strong id="ms">–</strong>
+  <div class="unit">MPa · Material axes</div>
+ </div>
+
+</div>
+
+<section class="card">
+ <div class="plothead">
+  <div>
+   <h2>Directional yield stress</h2>
+   <div class="small">Uniaxial loading · Normalized by σ₀</div>
+  </div>
+  <button onclick="savePlot('stress')">PNG</button>
+ </div>
+
+ <canvas id="stress"></canvas>
+
+ <div class="legend">
+  <span><i style="color:#005A8D"></i>Tension</span>
+  <span><i style="color:#C65D21"></i>Compression</span>
+ </div>
+</section>
+
+<section class="card">
+ <div class="plothead">
+  <div>
+   <h2>Directional r-values</h2>
+   <div class="small">Associated plastic flow · Uniaxial tension</div>
+  </div>
+  <button onclick="savePlot('rvalue')">PNG</button>
+ </div>
+
+ <canvas id="rvalue"></canvas>
+
+ <div class="legend">
+  <span><i style="color:#397568"></i>rθ</span>
+  <span><i style="color:#909497"></i>Isotropic reference</span>
+ </div>
+</section>
+
+</div>
+</div>
+</main>
+
+<footer>
+ <div style="font-size:14px;color:#222529">
+  Developed by <strong>Daniel J. Cruz</strong>
+ </div>
+ <div style="font-size:13px">
+  University of Aveiro ·
+  <a href="mailto:djcruz@ua.pt">djcruz@ua.pt</a>
+ </div>
+ <div style="margin-top:10px">
+  YieldLab v0.4 · CPB06 Interactive Explorer
+ </div>
+ <div style="font-size:10px">
+  JavaScript implementation · UMMDp cross-validation pending
+ </div>
+</footer>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+const PI=Math.PI;
+const rad=x=>x*PI/180;
+
+const BLUE="#005A8D";
+const TEAL="#397568";
+const ORANGE="#C65D21";
+const GREY="#909497";
+
+const names=[
+ "C11","C12","C13",
+ "C21","C22","C23",
+ "C31","C32","C33",
+ "C44","C55","C66"
+];
+
+const I=[1,0,0,0,1,0,0,0,1,1,1,1];
+
+const example=[
+ 1,-.12,.08,
+ -.12,1.15,-.06,
+ .08,-.06,.92,
+ 1,1,1.16
+];
+
+let reference=null;
+let dataset=[];
+let current=null;
+let curves=[];
+let mesh=[];
+let yaw=-.65;
+let pitch=.55;
+let drag=null;
+let locusCenter=[0,0];
+
+const pairs=[0,3,6,1,4,7,2,5,8];
+
+names.forEach((name,i)=>{
+ const row=document.createElement("div");
+ row.className="coef";
+ row.id="row"+name;
+
+ row.innerHTML=`
+  <label for="${name}">${name}</label>
+  <input type="range" id="slider${name}"
+   min="-2" max="2" step="0.01"
+   aria-label="${name} slider">
+  <input type="number" step="any"
+   id="${name}" value="${example[i]}">
+ `;
+
+ (i===9||i===10?$("extra"):$("matrix")).appendChild(row);
+
+ $("slider"+name).oninput=()=>{
+  $(name).value=$("slider"+name).value;
+  updateCoefficient(i);
+ };
+
+ $(name).oninput=()=>updateCoefficient(i);
+});
+
+function updateCoefficient(i){
+ if($("symmetric").checked&&i<9){
+  $(names[pairs[i]]).value=$(names[i]).value;
+ }
+ $("preset").value="custom";
+ draw();
+}
+
+function syncControls(){
+ names.forEach((name,i)=>{
+  const v=parseFloat($(name).value);
+  const slider=$("slider"+name);
+
+  $("row"+name).hidden=
+   $("symmetric").checked&&[3,6,7].includes(i);
+
+  if(Number.isFinite(v)){
+   slider.min=Math.min(-2,Math.floor(v));
+   slider.max=Math.max(2,Math.ceil(v));
+   slider.value=v;
+  }
+ });
+}
+
+function setC(c){
+ names.forEach((n,i)=>$(n).value=c[i]);
+}
+
+function parameters(){
+ const c=names.map(n=>parseFloat($(n).value));
+ const a=+$("a").value;
+ const k=+$("k").value;
+ const s=+$("sigma0").value;
+ const p={c,a,k,s};
+
+ if(c.some(v=>!Number.isFinite(v))||!(s>0))
+  throw Error("Enter valid material parameters.");
+
+ p.base=raw(1,0,0,p);
+
+ if(!(p.base>1e-10))
+  throw Error("Singular reference stress transformation.");
+
+ return p;
+}
+
+// CPB06 equivalent stress under plane stress
+
+function raw(x,y,t,p){
+ const {c,a,k}=p;
+
+ const u=(2*x-y)/3;
+ const v=(2*y-x)/3;
+ const w=-u-v;
+
+ const X=c[0]*u+c[1]*v+c[2]*w;
+ const Y=c[3]*u+c[4]*v+c[5]*w;
+ const Z=c[6]*u+c[7]*v+c[8]*w;
+ const T=c[11]*t;
+
+ const m=(X+Y)/2;
+ const h=Math.hypot((X-Y)/2,T);
+
+ const term=z=>(Math.abs(z)-k*z)**a;
+
+ return (
+  term(m+h)+term(m-h)+term(Z)
+ )**(1/a);
+}
+
+function eq(x,y,t,p){
+ return raw(x,y,t,p)/p.base;
+}
+
+function radius(x,y,t,p){
+ const q=eq(x,y,t,p);
+ return q>1e-10?1/q:NaN;
+}
+
+function gradient(x,y,t,p){
+ const h=1e-5;
+
+ return [
+  (eq(x+h,y,t,p)-eq(x-h,y,t,p))/(2*h),
+  (eq(x,y+h,t,p)-eq(x,y-h,t,p))/(2*h),
+  (eq(x,y,t+h,p)-eq(x,y,t-h,p))/(2*h)
+ ];
+}
+
+function directional(theta,p){
+ const u=Math.cos(rad(theta));
+ const v=Math.sin(rad(theta));
+
+ const x=u*u,y=v*v,t=u*v;
+
+ const tension=radius(x,y,t,p);
+ const compression=radius(-x,-y,-t,p);
+
+ const [gx,gy,gt]=gradient(x,y,t,p);
+
+ const width=y*gx+x*gy-t*gt;
+ const thickness=-gx-gy;
+
+ const r=Math.abs(thickness)>1e-8
+  ?width/thickness:NaN;
+
+ return {theta,tension,compression,r};
+}
+
+// Drawing utilities
+
+function canvas(id){
+ const el=$(id);
+ const ratio=Math.min(window.devicePixelRatio||1,2);
+ const w=el.clientWidth,h=el.clientHeight;
+
+ el.width=w*ratio;
+ el.height=h*ratio;
+
+ const g=el.getContext("2d");
+ g.scale(ratio,ratio);
+ g.fillStyle="#fff";
+ g.fillRect(0,0,w,h);
+ g.font="13px Arial, sans-serif";
+ g.lineJoin="round";
+ g.lineCap="round";
+
+ return {g,w,h};
+}
+
+function line(g,points,color,width=1.5,dash=[]){
+ g.beginPath();
+ let active=false;
+
+ for(const p of points){
+  if(!p||!p.every(Number.isFinite)){
+   active=false;
+   continue;
+  }
+
+  if(!active){
+   g.moveTo(...p);
+   active=true;
+  }else{
+   g.lineTo(...p);
+  }
+ }
+
+ g.strokeStyle=color;
+ g.lineWidth=width;
+ g.setLineDash(dash);
+ g.stroke();
+ g.setLineDash([]);
+}
+
+function text(g,s,x,y,align="center",color="#62676b"){
+ g.fillStyle=color;
+ g.textAlign=align;
+ g.fillText(s,x,y);
+}
+
+function dot(g,x,y,color,size=4){
+ if(!Number.isFinite(x+y))return;
+ g.beginPath();
+ g.arc(x,y,size,0,2*PI);
+ g.fillStyle=color;
+ g.fill();
+}
+
+function arrow(g,x,y,dx,dy,color){
+ const angle=Math.atan2(dy,dx);
+ const X=x+dx,Y=y+dy;
+
+ line(g,[[x,y],[X,Y]],color,2);
+
+ for(const a of [-.45,.45]){
+  line(g,[
+   [X,Y],
+   [X-8*Math.cos(angle+a),Y-8*Math.sin(angle+a)]
+  ],color,2);
+ }
+}
+
+// Yield locus
+
+
+// Current normalized shear stress
+
+let sectionShear = 0;
+let sectionLimit = 0;
+let surfaceSection = [];
+
+function updateShearSection(p) {
+
+    sectionLimit = radius(0, 0, 1, p);
+
+    if (!Number.isFinite(sectionLimit) || sectionLimit <= 0) {
+        throw Error("Invalid pure shear yield stress.");
+    }
+
+    const fraction = Number($("shearSection").value) / 1000;
+
+    sectionShear = fraction * sectionLimit;
+
+    $("shearValue").value = sectionShear.toFixed(3);
+
+    $("shearMin").textContent =
+        (-sectionLimit).toFixed(3);
+
+    $("shearMax").textContent =
+        "+" + sectionLimit.toFixed(3);
+
+    $("shearMPa").textContent =
+        "σ₁₂ = " + (sectionShear * p.s).toFixed(1) + " MPa";
+
+    $("locusSubtitle").textContent =
+        "Normalized stress space · σ₁₂ / σ₀ = "
+        + sectionShear.toFixed(3);
+
+    $("shearSection").setAttribute(
+        "aria-valuetext",
+        sectionShear.toFixed(3)
+    );
+}
+
+function resetShear() {
+    $("shearSection").value = 0;
+    draw();
+}
+
+// Calculate the radius of a constant-shear section.
+// Solve equivalentStress(r*cos(phi), r*sin(phi), shear) = 1.
+
+function sectionRadius(x, y, shear, p) {
+
+    const magnitude = Math.abs(shear);
+
+    if (magnitude < 1e-14) {
+        return radius(x, y, 0, p);
+    }
+
+    const limit = radius(0, 0, 1, p);
+
+    if (!Number.isFinite(limit)) return NaN;
+
+    if (magnitude > limit + 1e-10) return NaN;
+
+    if (Math.abs(magnitude-limit) < 1e-10)
+        return 0;
+
+    let lower = 0;
+    let upper = radius(x, y, 0, p);
+
+    if (!Number.isFinite(upper)) return NaN;
+
+    for (let j=0; j<42; j++) {
+
+        const middle = (lower + upper) / 2;
+
+        const value = eq(
+            middle*x,
+            middle*y,
+            shear,
+            p
+        );
+
+        if (value < 1)
+            lower = middle;
+        else
+            upper = middle;
+    }
+
+    return (lower + upper) / 2;
+}
+
+function locusPoints(p, shear=sectionShear) {
+
+    const points = [];
+
+    for (let i=0; i<=360; i++) {
+
+        const x = Math.cos(rad(i));
+        const y = Math.sin(rad(i));
+
+        const r = sectionRadius(x, y, shear, p);
+
+        points.push([x*r, y*r]);
+    }
+
+    return points;
+}
+
+function drawLocus(p){
+ const {g,w,h}=canvas("locus");
+ const points=locusPoints(p);
+
+ const mises={a:2,k:0,c:I};
+ mises.base=raw(1,0,0,mises);
+
+ const old=reference?locusPoints(reference):[];
+
+ const extent=Math.max(
+  1.3,
+  ...locusPoints(p,0).concat(reference ? locusPoints(reference,0) : []).flat()
+   .filter(Number.isFinite).map(Math.abs)
+ )*1.14;
+
+ const scale=Math.min(w-72,h-50)/(2*extent);
+ const cx=w/2+6,cy=h/2-3;
+
+ locusCenter=[cx,cy];
+
+ const project=([x,y])=>[cx+x*scale,cy-y*scale];
+
+ const limit=extent;
+ const step=limit<=2?.5:limit<=5?1:Math.ceil(limit/4);
+
+ for(let i=-Math.floor(limit/step);i<=Math.floor(limit/step);i++){
+  const v=i*step;
+  const col=i===0?"#747a7e":"#e9e9e9";
+
+  line(g,[project([v,-limit]),project([v,limit])],col,1);
+  line(g,[project([-limit,v]),project([limit,v])],col,1);
+
+  if(i!==0){
+   text(g,v.toFixed(1),cx+v*scale,cy+14);
+   text(g,v.toFixed(1),cx-7,cy-v*scale+4,"right");
+  }
+ }
+
+ line(g,locusPoints(mises).map(project),GREY,1.7,[5,4]);
+
+ if(reference)
+  line(g,old.map(project),ORANGE,2,[6,4]);
+
+ line(g,points.map(project),BLUE,2.2);
+
+ const index=+$("phi").value;
+ const [x,y]=points[index];
+ const [px,py]=project([x,y]);
+
+ if(Number.isFinite(px+py)){
+  line(g,[[cx,cy],[px,py]],"#757b80",1,[3,4]);
+  dot(g,px,py,BLUE,5);
+
+  if($("normal").checked){
+   const [gx,gy]=gradient(x,y,sectionShear,p);
+   const length=Math.hypot(gx,gy);
+
+   if(length>1e-8)
+    arrow(g,px,py,27*gx/length,-27*gy/length,TEAL);
+  }
+ }
+
+ text(g,"σ₁₁ / σ₀",w/2,h-5);
+
+ g.save();
+ g.translate(13,h/2);
+ g.rotate(-PI/2);
+ text(g,"σ₂₂ / σ₀",0,0);
+ g.restore();
+
+ $("pointInfo").textContent=
+  "Selected stress state: σ₁₁ = "+
+  (x*p.s).toFixed(1)+" MPa · σ₂₂ = "+
+  (y*p.s).toFixed(1)+" MPa · σ₁₂ = "+(sectionShear*p.s).toFixed(1)+" MPa";
+}
+
+// Directional plots
+
+function angularPlot(id,p){
+ const {g,w,h}=canvas(id);
+
+ const L=51,R=18,T=15,B=42;
+ const W=w-L-R,H=h-T-B;
+ const isR=id==="rvalue";
+
+ const ref=reference?
+  curves.map(d=>directional(d.theta,reference)):[];
+
+ const values=curves.concat(ref).flatMap(d=>
+  isR?[d.r]:[d.tension,d.compression]
+ ).filter(Number.isFinite);
+
+ values.push(1);
+
+ const low=Math.min(...values);
+ const high=Math.max(...values);
+ const pad=Math.max((high-low)*.15,.12);
+
+ const ymin=low-pad;
+ const ymax=high+pad;
+
+ const X=x=>L+x/90*W;
+ const Y=y=>T+(ymax-y)/(ymax-ymin)*H;
+
+ for(let i=0;i<=5;i++){
+  const y=ymin+(ymax-ymin)*i/5;
+  line(g,[[L,Y(y)],[L+W,Y(y)]],"#e9e9e9",1);
+  text(g,y.toFixed(2),L-8,Y(y)+4,"right");
+ }
+
+ for(let a=0;a<=90;a+=15){
+  line(g,[[X(a),T],[X(a),T+H]],"#e9e9e9",1);
+  text(g,a+"°",X(a),T+H+17);
+ }
+
+ line(g,[[L,Y(1)],[L+W,Y(1)]],GREY,1.5,[5,4]);
+
+ const series=(data,key,color,dash=[])=>{
+  line(g,data.map(d=>[X(d.theta),Y(d[key])]),color,2.1,dash);
+ };
+
+ if(reference){
+  if(isR){
+   series(ref,"r",ORANGE,[5,4]);
+  }else{
+   series(ref,"tension",BLUE,[4,5]);
+   series(ref,"compression",ORANGE,[4,5]);
+  }
+ }
+
+ if(isR){
+  series(curves,"r",TEAL);
+ }else{
+  series(curves,"tension",BLUE);
+  series(curves,"compression",ORANGE);
+ }
+
+ const t=+$("theta").value;
+ const d=curves[t];
+
+ line(g,[[X(t),T],[X(t),T+H]],"#81868a",1,[3,3]);
+
+ if(isR){
+  dot(g,X(t),Y(d.r),TEAL,4.5);
+ }else{
+  dot(g,X(t),Y(d.tension),BLUE,4.5);
+  dot(g,X(t),Y(d.compression),ORANGE,4.5);
+ }
+
+ text(g,"Loading angle θ",L+W/2,h-4);
+}
+
+// Three-dimensional surface
+
+function buildMesh(p){
+ mesh=[];
+
+ for(let i=0;i<=32;i++){
+  const row=[];
+  const lat=-PI/2+i*PI/32;
+
+  for(let j=0;j<=64;j++){
+   const lon=j*2*PI/64;
+
+   const x=Math.cos(lat)*Math.cos(lon);
+   const y=Math.cos(lat)*Math.sin(lon);
+   const t=Math.sin(lat);
+
+   const r=radius(x,y,t,p);
+
+   row.push([x*r,y*r,t*r]);
+  }
+
+  mesh.push(row);
+ }
+}
+
+function drawSurface(){
+ const {g,w,h}=canvas("surface");
+
+ if(!mesh.length)return;
+
+ const extent=Math.max(
+  ...mesh.flat().map(p=>Math.hypot(...p))
+   .filter(Number.isFinite),1
+ );
+
+ const scale=.38*Math.min(w,h)/extent;
+
+ function project(p){
+  const [x,y,z]=p;
+
+  const X=x*Math.cos(yaw)-y*Math.sin(yaw);
+  const Y=x*Math.sin(yaw)+y*Math.cos(yaw);
+
+  return [
+   w/2+X*scale,
+   h/2-(z*Math.cos(pitch)-Y*Math.sin(pitch))*scale,
+   z*Math.sin(pitch)+Y*Math.cos(pitch)
+  ];
+ }
+
+ const screen=p=>project(p).slice(0,2);
+
+ const axes=[
+  [[1,0,0],"σ₁₁"],
+  [[0,1,0],"σ₂₂"],
+  [[0,0,1],"σ₁₂"]
+ ];
+
+ for(const [axis,label] of axes){
+  const end=axis.map(v=>v*extent*1.2);
+  const start=end.map(v=>-v);
+
+  line(g,[screen(start),screen(end)],"#95999c",1,[4,4]);
+
+  const [x,y]=screen(end);
+  text(g,label,x,y-5,"center","#33383c");
+ }
+
+ const faces=[];
+
+ for(let i=0;i<32;i++){
+  for(let j=0;j<64;j++){
+   const points=[
+    mesh[i][j],mesh[i][j+1],
+    mesh[i+1][j+1],mesh[i+1][j]
+   ].map(project);
+
+   if(points.flat().some(v=>!Number.isFinite(v)))continue;
+
+   const depth=points.reduce((s,p)=>s+p[2],0)/4;
+   faces.push({points,depth,i});
+  }
+ }
+
+ faces.sort((a,b)=>a.depth-b.depth);
+
+ for(const face of faces){
+  const {points,depth,i}=face;
+
+  g.beginPath();
+
+  points.forEach(([x,y],j)=>{
+   if(j===0)g.moveTo(x,y);
+   else g.lineTo(x,y);
+  });
+
+  g.closePath();
+
+  const light=54+18*depth/extent+7*i/32;
+  g.fillStyle="hsl(205,29%,"+light+"%)";
+  g.fill();
+
+  g.strokeStyle="rgba(30,55,72,.19)";
+  g.lineWidth=.45;
+  g.stroke();
+ }
+
+ 
+ // Highlight the constant-shear section on the yield surface.
+
+ if (surfaceSection.length) {
+
+    const contour = surfaceSection.map(
+        ([x,y]) => screen([x,y,sectionShear])
+    );
+
+    line(g,contour,"rgba(255,255,255,0.94)",4);
+    line(g,contour,"#C65D21",2.4);
+
+    if (Math.abs(Math.abs(sectionShear)-sectionLimit)<1e-10) {
+
+        const point = screen([0,0,sectionShear]);
+
+        dot(g,point[0],point[1],"#C65D21",5);
+    }
+ }
+
+}
+
+// Update application
+
+function draw(){
+ try{
+  syncControls();
+  $("warning").style.display="none";
+
+  const p=parameters();
+  current=p;
+  updateShearSection(p);
+  surfaceSection = locusPoints(p,sectionShear);
+
+
+  $("av").value=p.a;
+  $("kv").value=p.k.toFixed(2);
+  $("tv").value=$("theta").value+"°";
+  $("pv").value=$("phi").value+"°";
+
+  curves=Array.from(
+   {length:91},(_,i)=>directional(i,p)
+  );
+
+  const selected=curves[+$("theta").value];
+
+  document.querySelectorAll(".angle").forEach(el=>{
+   el.textContent="θ = "+$("theta").value+"°";
+  });
+
+  const fmt=(v,n)=>Number.isFinite(v)?v.toFixed(n):"Undefined";
+
+  $("mt").textContent=fmt(selected.tension*p.s,1);
+  $("mc").textContent=fmt(selected.compression*p.s,1);
+  $("mr").textContent=fmt(selected.r,3);
+  $("ms").textContent=fmt(radius(0,0,1,p)*p.s,1);
+
+  buildMesh(p);
+
+  if(mesh.flat().some(v=>v.some(n=>!Number.isFinite(n)))){
+   throw Error("Singular stress transformation. Adjust the coefficients.");
+  }
+
+  drawLocus(p);
+  drawSurface();
+  angularPlot("stress",p);
+  angularPlot("rvalue",p);
+
+  if(curves.some(d=>!Number.isFinite(d.r)||d.r<0)){
+   $("warning").textContent=
+    "Some r-values are negative or undefined. Check the material parameters.";
+   $("warning").style.display="block";
+  }
+
+ }catch(e){
+  $("warning").textContent=e.message;
+  $("warning").style.display="block";
+ }
+}
+
+function identity(){
+ setC(I);
+ $("preset").value="custom";
+ draw();
+}
+
+function randomize(){
+ const c=I.slice();
+
+ for(const i of [0,4,8,11]){
+  c[i]=+(0.75+Math.random()*.5).toFixed(3);
+ }
+
+ for(const [i,j] of [[1,3],[2,6],[5,7]]){
+  c[i]=c[j]=+(Math.random()*.4-.2).toFixed(3);
+ }
+
+ setC(c);
+ $("preset").value="custom";
+ draw();
+}
+
+function saveReference(){
+ try{
+  const p=parameters();
+  reference={...p,c:p.c.slice()};
+
+  $("referenceStatus").textContent=
+   "Reference: a = "+p.a+" · k = "+p.k.toFixed(2);
+
+  draw();
+ }catch(e){
+  $("warning").textContent=e.message;
+  $("warning").style.display="block";
+ }
+}
+
+function clearReference(){
+ reference=null;
+ $("referenceStatus").textContent="";
+ draw();
+}
+
+function resetAll(){
+ $("shearSection").value=0;
+ setC(example);
+ $("a").value=6;
+ $("k").value=.12;
+ $("theta").value=45;
+ $("phi").value=35;
+ $("sigma0").value=400;
+ $("symmetric").checked=true;
+ $("normal").checked=true;
+ $("preset").value="custom";
+ reference=null;
+ $("referenceStatus").textContent="";
+ yaw=-.65;
+ pitch=.55;
+ draw();
+}
+
+$("preset").addEventListener("change",()=>{
+ const value=$("preset").value;
+
+ if(value==="custom")return;
+
+ setC(value==="ortho"?example:I);
+
+ $("a").value=value==="mises"?2:6;
+ $("k").value=value==="asym"?.25:value==="ortho"?.12:0;
+ $("symmetric").checked=true;
+ draw();
+});
+
+$("symmetric").addEventListener("change",()=>{
+ if($("symmetric").checked){
+  $("C21").value=$("C12").value;
+  $("C31").value=$("C13").value;
+  $("C32").value=$("C23").value;
+ }
+ draw();
+});
+
+for(const id of ["a","k","theta","phi","sigma0","normal"]){
+ $(id).addEventListener("input",()=>{
+  if(["a","k"].includes(id))$("preset").value="custom";
+  draw();
+ });
+}
+
+// Interactive rotation
+
+$("surface").addEventListener("pointerdown",e=>{
+ drag=[e.clientX,e.clientY];
+ $("surface").setPointerCapture(e.pointerId);
+});
+
+$("surface").addEventListener("pointermove",e=>{
+ if(!drag)return;
+
+ yaw+=(e.clientX-drag[0])*.012;
+ pitch+=(e.clientY-drag[1])*.012;
+ pitch=Math.max(-1.5,Math.min(1.5,pitch));
+
+ drag=[e.clientX,e.clientY];
+ drawSurface();
+});
+
+$("surface").addEventListener("pointerup",()=>drag=null);
+$("surface").addEventListener("pointercancel",()=>drag=null);
+
+$("surface").addEventListener("dblclick",()=>{
+ yaw=-.65;
+ pitch=.55;
+ drawSurface();
+});
+
+// Interactive loading directions
+
+for(const id of ["stress","rvalue"]){
+ $(id).addEventListener("click",e=>{
+  const r=$(id).getBoundingClientRect();
+  const t=(e.clientX-r.left-51)/(r.width-69)*90;
+
+  $("theta").value=Math.round(Math.max(0,Math.min(90,t)));
+  draw();
+ });
+}
+
+$("locus").addEventListener("click",e=>{
+ const rect=$("locus").getBoundingClientRect();
+ const x=e.clientX-rect.left-locusCenter[0];
+ const y=locusCenter[1]-(e.clientY-rect.top);
+
+ $("phi").value=Math.round(
+  (Math.atan2(y,x)*180/PI+360)%360
+ );
+
+ draw();
+});
+
+// Dataset import
+
+$("file").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ try{
+  const content=(await file.text()).replace(/^\uFEFF/,"");
+  const lines=content.trim().split(/\r?\n/);
+  const sep=lines[0].includes(";")?";":",";
+  const clean=s=>s.trim().replace(/^"|"$/g,"");
+  const headers=lines.shift().split(sep).map(clean);
+
+  const required=[...names,"a"];
+
+  if(!required.every(n=>headers.includes(n))){
+   throw Error("Missing CPB06 coefficient columns.");
+  }
+
+  if(!headers.includes("k2006")&&!headers.includes("k")){
+   throw Error("Missing k2006 or k column.");
+  }
+
+  dataset=lines.filter(x=>x.trim()).map(line=>{
+   const values=line.split(sep).map(clean);
+   const row={};
+
+   headers.forEach((h,i)=>{
+    row[h]=values[i]===undefined||values[i]===""
+     ?NaN:Number(values[i]);
+   });
+
+   return row;
+  });
+
+  if(!dataset.length)throw Error("Empty dataset.");
+
+  $("sample").disabled=false;
+  $("sample").max=dataset.length;
+  $("sample").value=1;
+
+  loadSample();
+
+ }catch(err){
+  $("status").textContent=err.message;
+ }
+});
+
+function loadSample(){
+ const index=+$("sample").value-1;
+ const row=dataset[index];
+
+ if(!row)return;
+
+ const k=row.k2006??row.k;
+
+ if(
+  names.some(n=>!Number.isFinite(row[n]))||
+  !Number.isInteger(row.a)||
+  row.a<2||row.a>12||
+  !Number.isFinite(k)||Math.abs(k)>.95
+ ){
+  $("status").textContent="Unsupported parameters in this sample.";
+  return;
+ }
+
+ setC(names.map(n=>row[n]));
+
+ $("symmetric").checked=
+  row.C12===row.C21&&
+  row.C13===row.C31&&
+  row.C23===row.C32;
+
+ $("a").value=row.a;
+ $("k").value=k;
+
+ if(row.sigma0>0)$("sigma0").value=row.sigma0;
+
+ $("preset").value="custom";
+
+ $("status").textContent=
+  "Material "+(index+1)+" of "+dataset.length;
+
+ draw();
+}
+
+function changeSample(step){
+ if(!dataset.length)return;
+
+ $("sample").value=Math.max(
+  1,Math.min(dataset.length,+$("sample").value+step)
+ );
+
+ loadSample();
+}
+
+$("sample").addEventListener("change",loadSample);
+
+// Export
+
+function download(name,url){
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=name;
+ a.click();
+}
+
+function exportCSV(){
+ const data=[
+  "Angle_deg;Tension_normalized;Compression_normalized;r_value",
+  ...curves.map(d=>[
+   d.theta,d.tension,d.compression,
+   Number.isFinite(d.r)?d.r:""
+  ].join(";"))
+ ].join("\n");
+
+ const url=URL.createObjectURL(
+  new Blob([data],{type:"text/csv;charset=utf-8"})
+ );
+
+ download("YieldLab_CPB06_curves.csv",url);
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function savePlot(id){
+ download("YieldLab_"+id+".png",$(id).toDataURL("image/png"));
+}
+
+
+$("shearSection").addEventListener("input", () => {
+
+    if (!current) return;
+
+    try {
+
+        updateShearSection(current);
+
+        surfaceSection = locusPoints(
+            current, sectionShear
+        );
+
+        drawLocus(current);
+        drawSurface();
+
+    } catch (error) {
+
+        $("warning").textContent = error.message;
+        $("warning").style.display = "block";
+    }
+});
+
+window.addEventListener("resize",draw);
+
+draw();
+</script>
+</body>
+</html>
