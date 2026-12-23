@@ -229,7 +229,7 @@ footer a:hover{text-decoration:underline}
  .metric strong{font-size:21px}
 }
 
-/* YieldLab v0.9 — Material diagnostics */
+/* YieldLab v1.0 — Material diagnostics */
 
 #diagnosticsCard {
  min-width: 0;
@@ -365,7 +365,7 @@ button:disabled {
 }
 
 
-/* YieldLab v0.9 — Multiple yield criteria */
+/* YieldLab v1.0 — Multiple yield criteria */
 
 [hidden] {
  display: none !important;
@@ -473,7 +473,7 @@ button:disabled {
 
 
 
-/* YieldLab v0.9 — 3D surface comparison */
+/* YieldLab v1.0 — 3D surface comparison */
 
 .surfaceComparison {
  margin-top: 12px;
@@ -570,6 +570,125 @@ button:disabled {
 
 #surface:active {
  cursor: grabbing;
+}
+
+
+/* YieldLab v1.0 — Yld2000-2d */
+
+#yldPreset {
+ width: 100%;
+ margin-bottom: 14px;
+}
+
+#yldExponent {
+ width: 100%;
+}
+
+.yldExponentButtons {
+ display: grid;
+ grid-template-columns: repeat(6,1fr);
+ gap: 5px;
+ margin: 8px 0 18px;
+}
+
+.yldExponentButtons button {
+ padding: 6px 3px;
+ font-size: 11px;
+ min-width: 0;
+}
+
+.yldExponentButtons button.selected {
+ background: #005b87;
+ color: white;
+ border-color: #005b87;
+}
+
+#yldCoefficients .hillRow {
+ padding: 8px 0;
+}
+
+#yldCoefficients .hillHeader label {
+ font-size: 14px;
+}
+
+#yldPanel .equationBox {
+ overflow-wrap: anywhere;
+}
+
+
+/* YieldLab v1.0 — Yld2004-18p */
+
+#yld04Preset {
+ width: 100%;
+ margin-bottom: 14px;
+}
+
+#yld04Exponent {
+ width: 100%;
+}
+
+.yld04Header,
+.yld04Row {
+ display: grid;
+ grid-template-columns: 35px minmax(0,1fr) minmax(0,1fr);
+ gap: 10px;
+ align-items: center;
+}
+
+.yld04Header {
+ padding: 8px 0;
+ text-align: center;
+ font-size: 13px;
+ font-weight: 600;
+ color: #005b87;
+ border-bottom: 1px solid #d6dade;
+}
+
+.yld04Row {
+ padding: 8px 0;
+ border-bottom: 1px solid #e5e7e9;
+}
+
+.yld04Name {
+ font-size: 12px;
+ font-weight: 600;
+ color: #343a40;
+}
+
+.yld04Cell {
+ min-width: 0;
+ display: flex;
+ flex-direction: column;
+ gap: 4px;
+}
+
+.yld04Cell input[type="number"] {
+ width: 100%;
+ min-width: 0;
+ box-sizing: border-box;
+ text-align: center;
+ font-size: 12px;
+ padding: 5px 3px;
+}
+
+.yld04Cell input[type="range"] {
+ width: 100%;
+ min-width: 0;
+ margin: 3px 0;
+}
+
+#yld04Advanced {
+ margin: 15px 0;
+ font-size: 12px;
+}
+
+#yld04Advanced summary {
+ cursor: pointer;
+ color: #005b87;
+}
+
+#yld04Panel .equationBox {
+ overflow-wrap: anywhere;
 }
 
 </style>
@@ -1234,7 +1353,15 @@ footer a:hover {
   <option value="mises">von Mises (1913)</option>
   <option value="hill48">Hill48 (1948)</option>
   <option value="cpb06" selected>CPB06 (2006)</option>
- </select>
+ 
+  <option value="yld2000">
+   Yld2000-2d (2003)
+  </option>
+
+  <option value="yld2004">
+   Yld2004-18p (2005)
+  </option>
+</select>
 </div>
 
 <div id="criterionDescription" class="small"></div>
@@ -1288,6 +1415,298 @@ footer a:hover {
 
 <section class="card">
  <h3>02 / Anisotropy parameters</h3>
+
+
+<div id="yld04Panel" hidden>
+
+ <div class="criterionLabel">
+  Material preset
+ </div>
+
+ <select id="yld04Preset">
+
+  <option value="custom">
+   Custom material
+  </option>
+
+  <option value="iso2">
+   Isotropic · von Mises
+  </option>
+
+  <option value="iso6">
+   Isotropic · m = 6
+  </option>
+
+  <option value="iso8">
+   Isotropic · m = 8
+  </option>
+
+  <option value="example" selected>
+   Orthotropic · Example
+  </option>
+
+  <option value="strong">
+   Strong anisotropy
+  </option>
+
+  <optgroup label="Diagnostic examples">
+
+   <option value="negative">
+    Negative r-values
+   </option>
+
+   <option value="singular">
+    Singular transformation
+   </option>
+
+   <option value="shear">
+    Degenerate shear response
+   </option>
+
+  </optgroup>
+
+ </select>
+
+ <div class="control">
+
+  <label for="yld04Exponent">
+   Exponent m
+   <output id="yld04ExponentValue">8</output>
+  </label>
+
+  <input
+   type="range"
+   id="yld04Exponent"
+   min="2"
+   max="20"
+   step="1"
+   value="8"
+  >
+
+ </div>
+
+ <div class="yldExponentButtons">
+
+  <button type="button" data-yld04-m="2">2</button>
+  <button type="button" data-yld04-m="4">4</button>
+  <button type="button" data-yld04-m="6">6</button>
+  <button type="button" data-yld04-m="8">8</button>
+  <button type="button" data-yld04-m="12">12</button>
+  <button type="button" data-yld04-m="16">16</button>
+
+ </div>
+
+ <div class="criterionLabel">
+  Anisotropy coefficients
+ </div>
+
+ <div class="yld04Header">
+  <span></span>
+  <span>C′</span>
+  <span>C″</span>
+ </div>
+
+ <div id="yld04Coefficients"></div>
+
+ <details id="yld04Advanced">
+
+  <summary>Advanced parameters</summary>
+
+  <div class="yld04Header">
+   <span></span>
+   <span>C′</span>
+   <span>C″</span>
+  </div>
+
+  <div id="yld04Extra"></div>
+
+  <div class="small criterionNote">
+
+   C44 and C55 belong to the out-of-plane
+   shear transformations and do not affect
+   the current plane-stress representation.
+
+  </div>
+
+ </details>
+
+ <div class="buttons">
+
+  <button type="button" id="yld04Identity">
+   Isotropic
+  </button>
+
+  <button type="button" id="yld04Random">
+   Randomize
+  </button>
+
+ </div>
+
+ <div class="small criterionNote">
+
+  Two independent linear transformations
+  of the stress deviator define the
+  anisotropic yield surface.
+
+ </div>
+
+ <details class="criterionEquation">
+
+  <summary>Yld2004-18p formulation</summary>
+
+  <div class="equationBox">
+   Φ = Σᵢ Σⱼ |S′ᵢ − S″ⱼ|ᵐ
+  </div>
+
+  <div class="equationBox">
+   σ̄ = (Φ / 4)¹ᐟᵐ
+  </div>
+
+  <div class="small">
+
+   S′ and S″ are the principal values of
+   two independently transformed stress
+   deviators.
+
+  </div>
+
+ </details>
+
+</div>
+
+<div id="yldPanel" hidden>
+
+ <div class="criterionLabel">
+  Material preset
+ </div>
+
+ <select id="yldPreset">
+
+  <option value="custom">
+   Custom material
+  </option>
+
+  <option value="iso2">
+   Isotropic · von Mises
+  </option>
+
+  <option value="iso6">
+   Isotropic · m = 6
+  </option>
+
+  <option value="iso8">
+   Isotropic · m = 8
+  </option>
+
+  <option value="example" selected>
+   Orthotropic · Example
+  </option>
+
+  <option value="strong">
+   Strong anisotropy
+  </option>
+
+  <optgroup label="Diagnostic examples">
+
+   <option value="negative">
+    Negative r-values
+   </option>
+
+   <option value="singular">
+    Singular transformation
+   </option>
+
+   <option value="shear">
+    Degenerate shear response
+   </option>
+
+  </optgroup>
+
+ </select>
+
+ <div class="control">
+
+  <label for="yldExponent">
+   Exponent m
+   <output id="yldExponentValue">8</output>
+  </label>
+
+  <input
+   type="range"
+   id="yldExponent"
+   min="2"
+   max="20"
+   step="1"
+   value="8"
+  >
+
+ </div>
+
+ <div class="yldExponentButtons">
+
+  <button type="button" data-yld-m="2">2</button>
+  <button type="button" data-yld-m="4">4</button>
+  <button type="button" data-yld-m="6">6</button>
+  <button type="button" data-yld-m="8">8</button>
+  <button type="button" data-yld-m="12">12</button>
+  <button type="button" data-yld-m="16">16</button>
+
+ </div>
+
+ <div class="criterionLabel">
+  Anisotropy coefficients
+ </div>
+
+ <div id="yldCoefficients"></div>
+
+ <div class="buttons">
+
+  <button type="button" id="yldIdentity">
+   Isotropic
+  </button>
+
+  <button type="button" id="yldRandom">
+   Randomize
+  </button>
+
+ </div>
+
+ <div class="small criterionNote">
+
+  Eight anisotropy coefficients define two
+  linear stress transformations.
+  The exponent controls the shape of the
+  yield surface.
+
+ </div>
+
+ <details class="criterionEquation">
+
+  <summary>Yld2000-2d formulation</summary>
+
+  <div class="equationBox">
+   Φ = Φ′ + Φ″ = 2σ̄ᵐ
+  </div>
+
+  <div class="small">
+   The yield function is evaluated using
+   the principal values of two transformed
+   plane-stress tensors.
+  </div>
+
+  <div class="equationBox">
+   Φ′ = |X′₁ − X′₂|ᵐ
+  </div>
+
+  <div class="equationBox">
+   Φ″ = |2X″₁ + X″₂|ᵐ
+   + |X″₁ + 2X″₂|ᵐ
+  </div>
+
+ </details>
+
+</div>
+
 <div id="hillPanel" hidden>
 
  <div class="criterionLabel">Material preset</div>
@@ -2221,7 +2640,7 @@ function angularPlot(id,p){
 
 
 // ==================================================
-// YieldLab v0.9 — 3D yield surface comparison
+// YieldLab v1.0 — 3D yield surface comparison
 // ==================================================
 
 let referenceMesh=[];
@@ -2820,7 +3239,7 @@ $("showReferenceSurface").addEventListener(
 
 
 // ==================================================
-// YieldLab v0.9
+// YieldLab v1.0
 // Plane-stress material diagnostics
 // ==================================================
 
@@ -3900,7 +4319,7 @@ window.addEventListener("resize",draw);
 
 
 // ==================================================
-// YieldLab v0.9 — Yield criteria engine
+// YieldLab v1.0 — Yield criteria engine
 // ==================================================
 
 function activeCriterion(){
@@ -3908,6 +4327,16 @@ function activeCriterion(){
 }
 
 function criterionName(model){
+
+ if(model==="yld2004"){
+  return "Yld2004-18p";
+ }
+
+
+ if(model==="yld2000"){
+  return "Yld2000-2d";
+ }
+
 
  return {
   mises:"von Mises",
@@ -4074,7 +4503,549 @@ function hillRaw(x,y,t,p){
 // The original CPB06 implementation remains
 // available for all existing material presets.
 
+
+// ==================================================
+// YieldLab v1.0 — Yld2000-2d
+// Barlat et al. (2003)
+// ==================================================
+
+const yldExamples={
+
+ iso2:{
+  m:2,
+  alpha:[1,1,1,1,1,1,1,1]
+ },
+
+ iso6:{
+  m:6,
+  alpha:[1,1,1,1,1,1,1,1]
+ },
+
+ iso8:{
+  m:8,
+  alpha:[1,1,1,1,1,1,1,1]
+ },
+
+ example:{
+  m:8,
+  alpha:[
+   1.02,0.98,1.01,0.99,
+   1.02,0.98,1.03,0.97
+  ]
+ },
+
+ strong:{
+  m:8,
+  alpha:[
+   1.10,0.90,1.05,0.95,
+   1.08,0.92,1.15,0.85
+  ]
+ },
+
+ negative:{
+  m:2,
+  alpha:[
+   1,1,1,1,1,1,0.25,0.25
+  ]
+ },
+
+ singular:{
+  m:8,
+  alpha:[
+   1,1,0,0,0,0,1,1
+  ]
+ },
+
+ shear:{
+  m:8,
+  alpha:[
+   1,1,1,1,1,1,0,0
+  ]
+ }
+
+};
+
+// --------------------------------------------------
+// Stress transformations
+// --------------------------------------------------
+
+function yldTransform(alpha){
+
+ const [
+  a1,a2,a3,a4,
+  a5,a6,a7,a8
+ ]=alpha;
+
+ return {
+
+  L11:2*a1/3,
+  L12:-a1/3,
+
+  L21:-a2/3,
+  L22:2*a2/3,
+
+  L66:a7,
+
+  M11:(
+   -2*a3+2*a4+8*a5-2*a6
+  )/9,
+
+  M12:(
+   a3-4*a4-4*a5+4*a6
+  )/9,
+
+  M21:(
+   4*a3-4*a4-4*a5+a6
+  )/9,
+
+  M22:(
+   -2*a3+8*a4+2*a5-2*a6
+  )/9,
+
+  M66:a8
+ };
+}
+
+// --------------------------------------------------
+// Native Yld2000-2d equivalent stress
+// --------------------------------------------------
+
+function yldRaw(x,y,t,p){
+
+ const L=p.transform;
+
+ // First transformed stress tensor.
+
+ const X1=L.L11*x+L.L12*y;
+ const Y1=L.L21*x+L.L22*y;
+ const T1=L.L66*t;
+
+ // Second transformed stress tensor.
+
+ const X2=L.M11*x+L.M12*y;
+ const Y2=L.M21*x+L.M22*y;
+ const T2=L.M66*t;
+
+ // Principal stress differences.
+
+ const D=Math.hypot(
+  X1-Y1,
+  2*T1
+ );
+
+ const S=1.5*(X2+Y2);
+
+ const R=Math.hypot(
+  (X2-Y2)/2,
+  T2
+ );
+
+ const m=p.a;
+
+ // Scaled evaluation to reduce overflow.
+
+ const v1=Math.abs(D);
+ const v2=Math.abs(S+R);
+ const v3=Math.abs(S-R);
+
+ const scale=Math.max(v1,v2,v3);
+
+ if(scale===0)return 0;
+
+ if(!Number.isFinite(scale))return NaN;
+
+ const sum=
+  (v1/scale)**m+
+  (v2/scale)**m+
+  (v3/scale)**m;
+
+ return scale*(sum/2)**(1/m);
+}
+
+// --------------------------------------------------
+// Material construction
+// --------------------------------------------------
+
+function createYldMaterial(alpha,m,s){
+
+ const p={
+
+  model:"yld2000",
+
+  alpha:alpha.slice(),
+
+  transform:yldTransform(alpha),
+
+  a:m,
+
+  k:0,
+
+  s:s,
+
+  c:I.slice(),
+
+  base:1
+ };
+
+ p.base=yldRaw(1,0,0,p);
+
+ return p;
+}
+
+function readYldAlpha(){
+
+ return Array.from(
+  {length:8},
+  (_,i)=>$("yldAlpha"+(i+1)).valueAsNumber
+ );
+}
+
+function yldParameters(){
+
+ const alpha=readYldAlpha();
+
+ const m=+$("yldExponent").value;
+ const s=$("sigma0").valueAsNumber;
+
+ if(alpha.some(v=>!Number.isFinite(v))){
+
+  throw Error(
+   "Enter finite anisotropy coefficients."
+  );
+ }
+
+ if(!Number.isFinite(m)||m<2){
+
+  throw Error(
+   "The exponent must be at least 2."
+  );
+ }
+
+ if(!Number.isFinite(s)||s<=0){
+
+  throw Error(
+   "Enter a positive reference yield stress."
+  );
+ }
+
+ const p=createYldMaterial(alpha,m,s);
+
+ if(
+  !Number.isFinite(p.base)||
+  p.base<=1e-10
+ ){
+
+  throw Error(
+   "Invalid rolling-direction normalization."
+  );
+ }
+
+ return p;
+}
+
+
+
+// ==================================================
+// YieldLab v1.0 — Yld2004-18p
+// Barlat et al. (2005)
+// ==================================================
+
+// Coefficient order:
+//
+// C12, C13, C21, C23, C31, C32,
+// C44, C55, C66
+//
+// Shear convention:
+// C44 = 23
+// C55 = 13
+// C66 = 12
+
+const yld04Names=[
+ "12","13","21","23",
+ "31","32","44","55","66"
+];
+
+const yld04Examples={
+
+ iso2:{
+  m:2,
+  left:Array(9).fill(1),
+  right:Array(9).fill(1)
+ },
+
+ iso6:{
+  m:6,
+  left:Array(9).fill(1),
+  right:Array(9).fill(1)
+ },
+
+ iso8:{
+  m:8,
+  left:Array(9).fill(1),
+  right:Array(9).fill(1)
+ },
+
+ example:{
+  m:8,
+
+  left:[
+   1.02,0.98,1.01,
+   0.99,1.02,0.98,
+   1,1,1.03
+  ],
+
+  right:[
+   0.99,1.01,0.98,
+   1.02,0.99,1.01,
+   1,1,0.97
+  ]
+ },
+
+ strong:{
+  m:8,
+
+  left:[
+   1.10,0.90,1.05,
+   0.95,1.08,0.92,
+   1,1,1.15
+  ],
+
+  right:[
+   0.95,1.03,0.96,
+   1.10,0.93,1.02,
+   1,1,0.85
+  ]
+ },
+
+ negative:{
+  m:2,
+
+  left:[
+   1,1,1,1,1,1,
+   1,1,0.25
+  ],
+
+  right:[
+   1,1,1,1,1,1,
+   1,1,0.25
+  ]
+ },
+
+ singular:{
+  m:8,
+
+  left:[
+   1,2,0,0,0,0,
+   1,1,1
+  ],
+
+  right:[
+   1,2,0,0,0,0,
+   1,1,1
+  ]
+ },
+
+ shear:{
+  m:8,
+
+  left:[
+   1,1,1,1,1,1,
+   1,1,0
+  ],
+
+  right:[
+   1,1,1,1,1,1,
+   1,1,0
+  ]
+ }
+};
+
+// --------------------------------------------------
+// Deviatoric stress transformation
+// --------------------------------------------------
+
+function yld04Transform(x,y,t,c){
+
+ const u=(2*x-y)/3;
+ const v=(2*y-x)/3;
+ const w=-u-v;
+
+ const X=-c[0]*v-c[1]*w;
+
+ const Y=-c[2]*u-c[3]*w;
+
+ const Z=-c[4]*u-c[5]*v;
+
+ const T=c[8]*t;
+
+ return [X,Y,Z,T];
+}
+
+// --------------------------------------------------
+// Principal values
+// --------------------------------------------------
+
+function yld04Principal(x,y,t,c){
+
+ const [X,Y,Z,T]=
+  yld04Transform(x,y,t,c);
+
+ const mean=(X+Y)/2;
+
+ const radius=Math.hypot(
+  (X-Y)/2,
+  T
+ );
+
+ return [
+  mean+radius,
+  mean-radius,
+  Z
+ ];
+}
+
+// --------------------------------------------------
+// Native equivalent stress
+// --------------------------------------------------
+
+function yld04Raw(x,y,t,p){
+
+ const first=
+  yld04Principal(x,y,t,p.left);
+
+ const second=
+  yld04Principal(x,y,t,p.right);
+
+ const m=p.a;
+
+ let scale=0;
+
+ for(let i=0;i<3;i++){
+
+  for(let j=0;j<3;j++){
+
+   scale=Math.max(
+    scale,
+    Math.abs(first[i]-second[j])
+   );
+  }
+ }
+
+ if(scale===0)return 0;
+
+ if(!Number.isFinite(scale))return NaN;
+
+ let sum=0;
+
+ for(let i=0;i<3;i++){
+
+  for(let j=0;j<3;j++){
+
+   const difference=
+    Math.abs(first[i]-second[j])/scale;
+
+   sum+=difference**m;
+  }
+ }
+
+ return scale*(sum/4)**(1/m);
+}
+
+// --------------------------------------------------
+// Material construction
+// --------------------------------------------------
+
+function createYld04Material(
+ left,right,m,s
+){
+
+ const p={
+
+  model:"yld2004",
+
+  left:left.slice(),
+
+  right:right.slice(),
+
+  a:m,
+
+  k:0,
+
+  s:s,
+
+  c:I.slice(),
+
+  base:1
+ };
+
+ p.base=yld04Raw(1,0,0,p);
+
+ return p;
+}
+
+function readYld04(side){
+
+ return yld04Names.map(
+  name=>$("yld04"+side+name).valueAsNumber
+ );
+}
+
+function yld04Parameters(){
+
+ const left=readYld04("L");
+ const right=readYld04("R");
+
+ const m=+$("yld04Exponent").value;
+ const s=$("sigma0").valueAsNumber;
+
+ if(
+  [...left,...right].some(
+   v=>!Number.isFinite(v)
+  )
+ ){
+
+  throw Error(
+   "Enter finite anisotropy coefficients."
+  );
+ }
+
+ if(!Number.isFinite(m)||m<2){
+
+  throw Error(
+   "The exponent must be at least 2."
+  );
+ }
+
+ if(!Number.isFinite(s)||s<=0){
+
+  throw Error(
+   "Enter a positive reference yield stress."
+  );
+ }
+
+ const p=createYld04Material(
+  left,right,m,s
+ );
+
+ if(
+  !Number.isFinite(p.base)||
+  p.base<=1e-10
+ ){
+
+  throw Error(
+   "Invalid rolling-direction normalization."
+  );
+ }
+
+ return p;
+}
+
+
 function raw(x,y,t,p){
+ if(p.model==="yld2004")return yld04Raw(x,y,t,p);
+
+ if(p.model==="yld2000")return yldRaw(x,y,t,p);
+
 
  if(p.model==="mises"){
   return misesRaw(x,y,t);
@@ -4092,6 +5063,16 @@ function raw(x,y,t,p){
 // --------------------------------------------------
 
 function parameters(){
+
+ if(activeCriterion()==="yld2004"){
+  return yld04Parameters();
+ }
+
+
+ if(activeCriterion()==="yld2000"){
+  return yldParameters();
+ }
+
 
  const model=activeCriterion();
 
@@ -4144,7 +5125,650 @@ function parameters(){
 // Material diagnostics
 // --------------------------------------------------
 
+
+// ==================================================
+// Yld2000-2d — Material diagnostics
+// ==================================================
+
+function yldCondition(p){
+
+ const L=p.transform;
+
+ // The first transformation contributes
+ // through the principal stress difference.
+ // The second transformation contributes
+ // through all its stress components.
+
+ const u=[
+  L.L11-L.L21,
+  L.M11,
+  L.M21
+ ];
+
+ const v=[
+  L.L12-L.L22,
+  L.M12,
+  L.M22
+ ];
+
+ const dot=(a,b)=>
+  a.reduce((s,x,i)=>s+x*b[i],0);
+
+ const aa=dot(u,u);
+ const bb=dot(v,v);
+ const ab=dot(u,v);
+
+ const upper=Math.sqrt(
+  Math.max(
+   0,
+   (aa+bb+Math.hypot(aa-bb,2*ab))/2
+  )
+ );
+
+ const cross=Math.hypot(
+  u[1]*v[2]-u[2]*v[1],
+  u[2]*v[0]-u[0]*v[2],
+  u[0]*v[1]-u[1]*v[0]
+ );
+
+ const lower=upper>0?cross/upper:0;
+
+ const shear=Math.hypot(
+  2*L.L66,
+  L.M66
+ );
+
+ const maximum=Math.max(upper,shear);
+ const minimum=Math.min(lower,shear);
+
+ return {
+  maximum,
+  minimum,
+  shear,
+  ratio:maximum>0?minimum/maximum:0
+ };
+}
+
+function yldDiagnostics(){
+
+ const checks=[];
+ const roots=[];
+
+ const add=(level,title,message)=>{
+  checks.push({level,title,message});
+ };
+
+ const alpha=readYldAlpha();
+
+ const m=+$("yldExponent").value;
+ const s=$("sigma0").valueAsNumber;
+
+ if(
+  alpha.some(v=>!Number.isFinite(v))||
+  !Number.isFinite(s)||
+  s<=0
+ ){
+
+  add(
+   "error",
+   "Material parameters",
+   "Enter eight finite coefficients and a positive reference yield stress."
+  );
+
+  return {checks,roots};
+ }
+
+ if(!Number.isFinite(m)||m<2){
+
+  add(
+   "error",
+   "Exponent",
+   "The supported exponent range starts at m = 2."
+  );
+
+  return {checks,roots};
+ }
+
+ add(
+  "pass",
+  "Convexity",
+  "The exponent satisfies the convexity condition for the implemented Yld2000-2d formulation."
+ );
+
+ const p=createYldMaterial(alpha,m,s);
+
+ if(
+  !Number.isFinite(p.base)||
+  p.base<=1e-10
+ ){
+
+  add(
+   "error",
+   "Reference stress",
+   "The rolling-direction normalization is zero or numerically singular."
+  );
+
+  return {checks,roots};
+ }
+
+ add(
+  "pass",
+  "Reference stress",
+  "The rolling-direction normalization is well defined."
+ );
+
+ const condition=yldCondition(p);
+
+ if(
+  !Number.isFinite(condition.ratio)||
+  condition.ratio<=1e-12
+ ){
+
+  const message=condition.shear===0
+   ?"Both shear transformation coefficients vanish. The yield surface is unbounded in pure shear."
+   :"The combined stress transformations are singular or numerically singular.";
+
+  add(
+   "error",
+   "Plane-stress yield surface boundedness",
+   message
+  );
+
+  return {checks,roots};
+ }
+
+ add(
+  "pass",
+  "Plane-stress yield surface boundedness",
+  "The combined effective stress transformations have full rank."
+ );
+
+ if(condition.ratio<1e-5){
+
+  add(
+   "warn",
+   "Transformation conditioning",
+   "The combined transformation is poorly conditioned. Singular value ratio = "+
+   condition.ratio.toExponential(2)+"."
+  );
+ }
+
+ let invalidStress=false;
+ let invalidFlow=false;
+ let nearZero=false;
+
+ let previous=null;
+
+ let minimumR=Infinity;
+ let minimumAngle=0;
+
+ let negativeCount=0;
+
+ for(let i=0;i<=360;i++){
+
+  const theta=i*0.25;
+
+  const d=directional(theta,p);
+
+  if(
+   !Number.isFinite(d.tension)||
+   !Number.isFinite(d.compression)||
+   d.tension<=0||
+   d.compression<=0
+  ){
+   invalidStress=true;
+  }
+
+  if(
+   !Number.isFinite(d.flowNorm)||
+   d.flowNorm<1e-12
+  ){
+   invalidFlow=true;
+  }
+
+  if(
+   !Number.isFinite(d.r)||
+   Math.abs(d.thickness)<
+   1e-5*Math.max(d.flowNorm,1e-12)
+  ){
+   nearZero=true;
+  }
+
+  if(
+   previous&&
+   previous.thickness*d.thickness<0
+  ){
+
+   roots.push(
+    refineThicknessRoot(
+     previous.theta,
+     theta,
+     p
+    )
+   );
+  }
+
+  if(
+   Number.isFinite(d.r)&&
+   d.r<-1e-6
+  ){
+
+   negativeCount++;
+
+   if(d.r<minimumR){
+
+    minimumR=d.r;
+    minimumAngle=theta;
+   }
+  }
+
+  previous=d;
+ }
+
+ add(
+  invalidStress?"error":"pass",
+  "Directional yield stress",
+  invalidStress
+   ?"An invalid directional yield stress was detected."
+   :"Finite and positive at all sampled orientations."
+ );
+
+ add(
+  invalidFlow?"error":"pass",
+  "Plastic flow",
+  invalidFlow
+   ?"An invalid plastic flow gradient was detected."
+   :"Finite and non-zero at all sampled orientations."
+ );
+
+ if(roots.length){
+
+  add(
+   "warn",
+   "Potential r-value singularity",
+   "The thickness strain rate changes sign near θ = "+
+   roots.map(x=>x.toFixed(2)+"°").join(", ")+"."
+  );
+
+ }else if(nearZero){
+
+  add(
+   "warn",
+   "r-value continuity",
+   "A vanishing or nearly vanishing thickness strain rate was detected."
+  );
+
+ }else{
+
+  add(
+   "pass",
+   "r-value continuity",
+   "No singularity detected in the sampled angular range."
+  );
+ }
+
+ if(negativeCount){
+
+  add(
+   "warn",
+   "Negative r-values",
+   "Minimum sampled r = "+
+   minimumR.toFixed(3)+
+   " at θ = "+
+   minimumAngle.toFixed(2)+"°."
+  );
+
+ }else{
+
+  add(
+   "pass",
+   "r-value sign",
+   "No negative finite r-values detected."
+  );
+ }
+
+ return {checks,roots};
+}
+
+
+
+// ==================================================
+// Yld2004-18p — Material diagnostics
+// ==================================================
+
+function yld04Condition(p){
+
+ // The equivalent stress vanishes when
+ // both transformed tensors are equal
+ // to the same spherical tensor.
+
+ function effectiveColumn(x,y){
+
+  const A=yld04Transform(
+   x,y,0,p.left
+  );
+
+  const B=yld04Transform(
+   x,y,0,p.right
+  );
+
+  const values=[
+   A[0],A[1],A[2],
+   B[0],B[1],B[2]
+  ];
+
+  const mean=
+   values.reduce((a,b)=>a+b,0)/6;
+
+  return values.map(v=>v-mean);
+ }
+
+ const u=effectiveColumn(1,0);
+ const v=effectiveColumn(0,1);
+
+ const dot=(a,b)=>
+  a.reduce((s,x,i)=>s+x*b[i],0);
+
+ const aa=dot(u,u);
+ const bb=dot(v,v);
+ const ab=dot(u,v);
+
+ const upper=Math.sqrt(
+  Math.max(
+   0,
+   (aa+bb+Math.hypot(aa-bb,2*ab))/2
+  )
+ );
+
+ // Product of singular values from
+ // all two-by-two minors.
+
+ let minors=0;
+
+ for(let i=0;i<u.length;i++){
+
+  for(let j=i+1;j<u.length;j++){
+
+   const minor=
+    u[i]*v[j]-u[j]*v[i];
+
+   minors+=minor*minor;
+  }
+ }
+
+ const lower=upper>0
+  ?Math.sqrt(minors)/upper
+  :0;
+
+ const shear=Math.SQRT2*Math.hypot(
+  p.left[8],
+  p.right[8]
+ );
+
+ const maximum=Math.max(upper,shear);
+ const minimum=Math.min(lower,shear);
+
+ return {
+  maximum,
+  minimum,
+  shear,
+  ratio:maximum>0?minimum/maximum:0
+ };
+}
+
+function yld04Diagnostics(){
+
+ const checks=[];
+ const roots=[];
+
+ const add=(level,title,message)=>{
+  checks.push({level,title,message});
+ };
+
+ const left=readYld04("L");
+ const right=readYld04("R");
+
+ const m=+$("yld04Exponent").value;
+
+ const s=$("sigma0").valueAsNumber;
+
+ if(
+  [...left,...right].some(
+   v=>!Number.isFinite(v)
+  )||
+  !Number.isFinite(s)||
+  s<=0
+ ){
+
+  add(
+   "error",
+   "Material parameters",
+   "Enter eighteen finite coefficients and a positive reference stress."
+  );
+
+  return {checks,roots};
+ }
+
+ if(!Number.isFinite(m)||m<2){
+
+  add(
+   "error",
+   "Exponent",
+   "The supported exponent range starts at m = 2."
+  );
+
+  return {checks,roots};
+ }
+
+ add(
+  "pass",
+  "Convexity",
+  "The exponent satisfies the convexity condition for the implemented Yld2004-18p formulation."
+ );
+
+ const p=createYld04Material(
+  left,right,m,s
+ );
+
+ if(
+  !Number.isFinite(p.base)||
+  p.base<=1e-10
+ ){
+
+  add(
+   "error",
+   "Reference stress",
+   "The rolling-direction normalization is zero or numerically singular."
+  );
+
+  return {checks,roots};
+ }
+
+ add(
+  "pass",
+  "Reference stress",
+  "The rolling-direction normalization is well defined."
+ );
+
+ const condition=yld04Condition(p);
+
+ if(
+  !Number.isFinite(condition.ratio)||
+  condition.ratio<=1e-12
+ ){
+
+  const message=condition.shear===0
+   ?"Both C66 coefficients vanish. The yield surface is unbounded in pure shear."
+   :"The combined effective stress transformations are singular or numerically singular.";
+
+  add(
+   "error",
+   "Plane-stress yield surface boundedness",
+   message
+  );
+
+  return {checks,roots};
+ }
+
+ add(
+  "pass",
+  "Plane-stress yield surface boundedness",
+  "The combined effective stress transformations have full rank."
+ );
+
+ if(condition.ratio<1e-5){
+
+  add(
+   "warn",
+   "Transformation conditioning",
+   "The effective transformation is poorly conditioned. Singular value ratio = "+
+   condition.ratio.toExponential(2)+"."
+  );
+ }
+
+ let invalidStress=false;
+ let invalidFlow=false;
+ let nearZero=false;
+
+ let previous=null;
+
+ let minimumR=Infinity;
+ let minimumAngle=0;
+ let negativeCount=0;
+
+ for(let i=0;i<=360;i++){
+
+  const theta=i*0.25;
+
+  const d=directional(theta,p);
+
+  if(
+   !Number.isFinite(d.tension)||
+   !Number.isFinite(d.compression)||
+   d.tension<=0||
+   d.compression<=0
+  ){
+   invalidStress=true;
+  }
+
+  if(
+   !Number.isFinite(d.flowNorm)||
+   d.flowNorm<1e-12
+  ){
+   invalidFlow=true;
+  }
+
+  if(
+   !Number.isFinite(d.r)||
+   Math.abs(d.thickness)<
+   1e-5*Math.max(d.flowNorm,1e-12)
+  ){
+   nearZero=true;
+  }
+
+  if(
+   previous&&
+   previous.thickness*d.thickness<0
+  ){
+
+   roots.push(
+    refineThicknessRoot(
+     previous.theta,
+     theta,
+     p
+    )
+   );
+  }
+
+  if(Number.isFinite(d.r)&&d.r<-1e-6){
+
+   negativeCount++;
+
+   if(d.r<minimumR){
+
+    minimumR=d.r;
+    minimumAngle=theta;
+   }
+  }
+
+  previous=d;
+ }
+
+ add(
+  invalidStress?"error":"pass",
+  "Directional yield stress",
+  invalidStress
+   ?"Invalid directional yield stress detected."
+   :"Finite and positive at all sampled orientations."
+ );
+
+ add(
+  invalidFlow?"error":"pass",
+  "Plastic flow",
+  invalidFlow
+   ?"Invalid plastic flow gradient detected."
+   :"Finite and non-zero at all sampled orientations."
+ );
+
+ if(roots.length){
+
+  add(
+   "warn",
+   "Potential r-value singularity",
+   "The thickness strain rate changes sign near θ = "+
+   roots.map(x=>x.toFixed(2)+"°").join(", ")+"."
+  );
+
+ }else if(nearZero){
+
+  add(
+   "warn",
+   "r-value continuity",
+   "A vanishing or nearly vanishing thickness strain rate was detected."
+  );
+
+ }else{
+
+  add(
+   "pass",
+   "r-value continuity",
+   "No singularity detected in the sampled angular range."
+  );
+ }
+
+ if(negativeCount){
+
+  add(
+   "warn",
+   "Negative r-values",
+   "Minimum sampled r = "+
+   minimumR.toFixed(3)+
+   " at θ = "+
+   minimumAngle.toFixed(2)+"°."
+  );
+
+ }else{
+
+  add(
+   "pass",
+   "r-value sign",
+   "No negative finite r-values detected."
+  );
+ }
+
+ return {checks,roots};
+}
+
+
 function materialDiagnostics(){
+ if(activeCriterion()==="yld2004"){
+  return yld04Diagnostics();
+ }
+
+ if(activeCriterion()==="yld2000"){
+  return yldDiagnostics();
+ }
+
 
  const model=activeCriterion();
 
@@ -4442,6 +6066,17 @@ function saveReference(){
    hill:p.hill?{...p.hill}:undefined
   };
 
+  if(p.model==="yld2000"){
+   reference.alpha=p.alpha.slice();
+   reference.transform={...p.transform};
+  }
+
+  if(p.model==="yld2004"){
+
+   reference.left=p.left.slice();
+   reference.right=p.right.slice();
+  }
+
   updateReferenceLabel();
 
   draw();
@@ -4454,6 +6089,44 @@ function saveReference(){
 }
 
 function updateReferenceLabel(){
+
+ if(reference&&reference.model==="yld2004"){
+
+  $("referenceStatus").textContent=
+   "Reference: Yld2004-18p · m = "+
+   reference.a+
+   " · σ₀ = "+
+   reference.s+
+   " MPa";
+
+  const label=$("referenceCriterionName");
+
+  if(label){
+   label.textContent="Yld2004-18p (reference)";
+  }
+
+  return;
+ }
+
+
+ if(reference&&reference.model==="yld2000"){
+
+  $("referenceStatus").textContent=
+   "Reference: Yld2000-2d · m = "+
+   reference.a+
+   " · σ₀ = "+
+   reference.s+
+   " MPa";
+
+  const label=$("referenceCriterionName");
+
+  if(label){
+   label.textContent="Yld2000-2d (reference)";
+  }
+
+  return;
+ }
+
 
  const label=$("referenceCriterionName");
 
@@ -4504,7 +6177,47 @@ function updateReferenceLabel(){
 // Adaptive interface
 // --------------------------------------------------
 
+
+
 function updateCriterionUI(){
+
+ updatePreviousCriterionUI();
+
+ const active=
+  activeCriterion()==="yld2004";
+
+ $("yld04Panel").hidden=!active;
+
+ if(active){
+
+  $("criterionDescription").textContent=
+   "Non-quadratic orthotropic yield criterion with two independent linear stress transformations and eighteen anisotropy coefficients.";
+
+  updateYld04Exponent();
+ }
+}
+
+
+function updatePreviousCriterionUI(){
+
+ updateLegacyCriterionUI();
+
+ const active=
+  activeCriterion()==="yld2000";
+
+ $("yldPanel").hidden=!active;
+
+ if(active){
+
+  $("criterionDescription").textContent=
+   "Non-quadratic orthotropic plane-stress yield criterion with eight anisotropy coefficients.";
+
+  updateYldExponent();
+ }
+}
+
+
+function updateLegacyCriterionUI(){
 
  const model=activeCriterion();
 
@@ -4608,6 +6321,60 @@ function updateCriterionUI(){
 
 function resetAll(){
 
+ if(activeCriterion()==="yld2004"){
+
+  reference=null;
+
+  $("referenceStatus").textContent="";
+
+  $("sigma0").value=400;
+  $("theta").value=45;
+  $("phi").value=35;
+  $("normal").checked=true;
+  $("shearSection").value=0;
+
+  $("yld04Preset").value="example";
+
+  setYld04Material(yld04Examples.example);
+
+  yaw=-0.65;
+  pitch=0.55;
+
+  updateCriterionUI();
+
+  draw();
+
+  return;
+ }
+
+
+ if(activeCriterion()==="yld2000"){
+
+  reference=null;
+
+  $("referenceStatus").textContent="";
+
+  $("sigma0").value=400;
+  $("theta").value=45;
+  $("phi").value=35;
+  $("normal").checked=true;
+  $("shearSection").value=0;
+
+  $("yldPreset").value="example";
+
+  setYldMaterial(yldExamples.example);
+
+  yaw=-0.65;
+  pitch=0.55;
+
+  updateCriterionUI();
+
+  draw();
+
+  return;
+ }
+
+
  const model=activeCriterion();
 
  reference=null;
@@ -4646,7 +6413,490 @@ function resetAll(){
 // Initialization
 // --------------------------------------------------
 
+
+// ==================================================
+// Yld2000-2d — Interactive controls
+// ==================================================
+
+function updateYldExponent(){
+
+ const m=+$("yldExponent").value;
+
+ $("yldExponentValue").value=m;
+
+ document.querySelectorAll(
+  "[data-yld-m]"
+ ).forEach(button=>{
+
+  button.classList.toggle(
+   "selected",
+   Number(button.dataset.yldM)===m
+  );
+
+ });
+}
+
+function setYldMaterial(material){
+
+ material.alpha.forEach((value,i)=>{
+
+  const number=$("yldAlpha"+(i+1));
+  const slider=$("yldSlider"+(i+1));
+
+  number.value=value;
+
+  slider.min=Math.min(0,Math.floor(value));
+  slider.max=Math.max(2,Math.ceil(value));
+  slider.value=value;
+ });
+
+ $("yldExponent").value=material.m;
+
+ updateYldExponent();
+}
+
+function createYldControls(){
+
+ const container=$("yldCoefficients");
+
+ const labels=[
+  "α₁","α₂","α₃","α₄",
+  "α₅","α₆","α₇","α₈"
+ ];
+
+ for(let i=1;i<=8;i++){
+
+  const row=document.createElement("div");
+
+  row.className="hillRow";
+
+  row.innerHTML=`
+   <div class="hillHeader">
+
+    <label for="yldAlpha${i}">
+     ${labels[i-1]}
+    </label>
+
+    <input
+     type="number"
+     id="yldAlpha${i}"
+     value="1"
+     step="0.001"
+    >
+
+   </div>
+
+   <input
+    type="range"
+    id="yldSlider${i}"
+    min="0"
+    max="2"
+    step="0.001"
+    value="1"
+    aria-label="Yld2000-2d coefficient ${i}"
+   >
+  `;
+
+  container.appendChild(row);
+
+  const number=$("yldAlpha"+i);
+  const slider=$("yldSlider"+i);
+
+  number.addEventListener("input",()=>{
+
+   const value=number.valueAsNumber;
+
+   if(Number.isFinite(value)){
+
+    slider.min=Math.min(
+     0,Math.floor(value)
+    );
+
+    slider.max=Math.max(
+     2,Math.ceil(value)
+    );
+
+    slider.value=value;
+   }
+
+   $("yldPreset").value="custom";
+
+   draw();
+  });
+
+  slider.addEventListener("input",()=>{
+
+   number.value=slider.value;
+
+   $("yldPreset").value="custom";
+
+   draw();
+  });
+ }
+
+ $("yldExponent").addEventListener(
+  "input",
+  ()=>{
+
+   $("yldPreset").value="custom";
+
+   updateYldExponent();
+
+   draw();
+  }
+ );
+
+ document.querySelectorAll(
+  "[data-yld-m]"
+ ).forEach(button=>{
+
+  button.addEventListener("click",()=>{
+
+   $("yldExponent").value=
+    button.dataset.yldM;
+
+   $("yldPreset").value="custom";
+
+   updateYldExponent();
+
+   draw();
+  });
+ });
+
+ $("yldPreset").addEventListener(
+  "change",
+  ()=>{
+
+   const selected=
+    yldExamples[$("yldPreset").value];
+
+   if(!selected)return;
+
+   setYldMaterial(selected);
+
+   $("shearSection").value=0;
+
+   draw();
+  }
+ );
+
+ $("yldIdentity").addEventListener(
+  "click",
+  ()=>{
+
+   const m=+$("yldExponent").value;
+
+   setYldMaterial({
+    m:m,
+    alpha:Array(8).fill(1)
+   });
+
+   const preset="iso"+m;
+
+   $("yldPreset").value=
+    yldExamples[preset]?preset:"custom";
+
+   draw();
+  }
+ );
+
+ $("yldRandom").addEventListener(
+  "click",
+  ()=>{
+
+   const alpha=Array.from(
+    {length:8},
+    ()=>+(
+     0.8+0.4*Math.random()
+    ).toFixed(3)
+   );
+
+   setYldMaterial({
+    m:+$("yldExponent").value,
+    alpha
+   });
+
+   $("yldPreset").value="custom";
+
+   draw();
+  }
+ );
+
+ setYldMaterial(yldExamples.example);
+}
+
+
+
+// ==================================================
+// Yld2004-18p — Interactive controls
+// ==================================================
+
+function updateYld04Exponent(){
+
+ const m=+$("yld04Exponent").value;
+
+ $("yld04ExponentValue").value=m;
+
+ document.querySelectorAll(
+  "[data-yld04-m]"
+ ).forEach(button=>{
+
+  button.classList.toggle(
+   "selected",
+   Number(button.dataset.yld04M)===m
+  );
+ });
+}
+
+function setYld04Material(material){
+
+ for(const side of ["L","R"]){
+
+  const values=side==="L"
+   ?material.left
+   :material.right;
+
+  yld04Names.forEach((name,i)=>{
+
+   const value=values[i];
+
+   const number=$("yld04"+side+name);
+
+   const slider=$(
+    "yld04Slider"+side+name
+   );
+
+   number.value=value;
+
+   slider.min=Math.min(
+    0,Math.floor(value)
+   );
+
+   slider.max=Math.max(
+    2,Math.ceil(value)
+   );
+
+   slider.value=value;
+  });
+ }
+
+ $("yld04Exponent").value=material.m;
+
+ updateYld04Exponent();
+}
+
+function createYld04Controls(){
+
+ const main=$("yld04Coefficients");
+ const extra=$("yld04Extra");
+
+ for(const name of yld04Names){
+
+  const row=document.createElement("div");
+
+  row.className="yld04Row";
+
+  const label=document.createElement("div");
+
+  label.className="yld04Name";
+
+  label.textContent="C"+name;
+
+  row.appendChild(label);
+
+  for(const side of ["L","R"]){
+
+   const cell=document.createElement("div");
+
+   cell.className="yld04Cell";
+
+   const symbol=side==="L"?"C′":"C″";
+
+   cell.innerHTML=`
+    <input
+     type="number"
+     id="yld04${side}${name}"
+     step="0.001"
+     value="1"
+     aria-label="${symbol}${name}"
+    >
+
+    <input
+     type="range"
+     id="yld04Slider${side}${name}"
+     min="0"
+     max="2"
+     step="0.001"
+     value="1"
+     aria-label="${symbol}${name} slider"
+    >
+   `;
+
+   row.appendChild(cell);
+
+   const number=cell.querySelector(
+    'input[type="number"]'
+   );
+
+   const slider=cell.querySelector(
+    'input[type="range"]'
+   );
+
+   number.addEventListener("input",()=>{
+
+    const value=number.valueAsNumber;
+
+    if(Number.isFinite(value)){
+
+     slider.min=Math.min(
+      0,Math.floor(value)
+     );
+
+     slider.max=Math.max(
+      2,Math.ceil(value)
+     );
+
+     slider.value=value;
+    }
+
+    $("yld04Preset").value="custom";
+
+    draw();
+   });
+
+   slider.addEventListener("input",()=>{
+
+    number.value=slider.value;
+
+    $("yld04Preset").value="custom";
+
+    draw();
+   });
+  }
+
+  if(name==="44"||name==="55"){
+
+   extra.appendChild(row);
+
+  }else{
+
+   main.appendChild(row);
+  }
+ }
+
+ $("yld04Exponent").addEventListener(
+  "input",
+  ()=>{
+
+   $("yld04Preset").value="custom";
+
+   updateYld04Exponent();
+
+   draw();
+  }
+ );
+
+ document.querySelectorAll(
+  "[data-yld04-m]"
+ ).forEach(button=>{
+
+  button.addEventListener("click",()=>{
+
+   $("yld04Exponent").value=
+    button.dataset.yld04M;
+
+   $("yld04Preset").value="custom";
+
+   updateYld04Exponent();
+
+   draw();
+  });
+ });
+
+ $("yld04Preset").addEventListener(
+  "change",
+  ()=>{
+
+   const material=
+    yld04Examples[$("yld04Preset").value];
+
+   if(!material)return;
+
+   setYld04Material(material);
+
+   $("shearSection").value=0;
+
+   draw();
+  }
+ );
+
+ $("yld04Identity").addEventListener(
+  "click",
+  ()=>{
+
+   const m=+$("yld04Exponent").value;
+
+   setYld04Material({
+
+    m:m,
+
+    left:Array(9).fill(1),
+
+    right:Array(9).fill(1)
+   });
+
+   const preset="iso"+m;
+
+   $("yld04Preset").value=
+    yld04Examples[preset]
+     ?preset:"custom";
+
+   draw();
+  }
+ );
+
+ $("yld04Random").addEventListener(
+  "click",
+  ()=>{
+
+   const random=()=>Array.from(
+
+    {length:9},
+
+    (_,i)=>{
+
+     if(i===6||i===7)return 1;
+
+     return +(
+      0.8+0.4*Math.random()
+     ).toFixed(3);
+    }
+   );
+
+   setYld04Material({
+
+    m:+$("yld04Exponent").value,
+
+    left:random(),
+
+    right:random()
+   });
+
+   $("yld04Preset").value="custom";
+
+   draw();
+  }
+ );
+
+ setYld04Material(yld04Examples.example);
+}
+
+
 function initializeCriteria(){
+ createYld04Controls();
+
+ createYldControls();
+
 
  createHillControls();
 
@@ -4792,7 +7042,7 @@ function criterionSelfTest(){
  }else{
 
   console.info(
-   "YieldLab v0.9 numerical consistency tests passed."
+   "YieldLab v1.0 numerical consistency tests passed."
   );
  }
 }
@@ -4800,7 +7050,449 @@ function criterionSelfTest(){
 
 initializeCriteria();
 draw();
+
+// ==================================================
+// YieldLab v1.0 — Numerical consistency tests
+// ==================================================
+
+function yldSelfTest(){
+
+ const errors={
+
+  "von Mises equivalence":0,
+
+  "Directional isotropy":0,
+
+  "Plastic strain ratio":0,
+
+  "Tension-compression symmetry":0,
+
+  "Positive homogeneity":0,
+
+  "Anisotropic benchmark":0
+
+ };
+
+ const update=(name,error)=>{
+
+  errors[name]=Math.max(
+   errors[name],
+   Math.abs(error)
+  );
+ };
+
+ const isotropic=Array(8).fill(1);
+
+ const vm={
+  model:"mises",
+  base:1,
+  s:400
+ };
+
+ for(const m of [2,6,8]){
+
+  const p=createYldMaterial(
+   isotropic,
+   m,
+   400
+  );
+
+  for(let i=0;i<=90;i++){
+
+   const d=directional(i,p);
+
+   update(
+    "Directional isotropy",
+    d.tension-1
+   );
+
+   update(
+    "Directional isotropy",
+    d.compression-1
+   );
+
+   update(
+    "Plastic strain ratio",
+    d.r-1
+   );
+  }
+
+  for(let i=0;i<=360;i++){
+
+   const x=Math.cos(rad(i));
+   const y=Math.sin(rad(i));
+
+   const t=0.37*Math.sin(rad(3*i));
+
+   const value=eq(x,y,t,p);
+
+   if(m===2){
+
+    update(
+     "von Mises equivalence",
+     value-eq(x,y,t,vm)
+    );
+   }
+
+   update(
+    "Tension-compression symmetry",
+    value-eq(-x,-y,-t,p)
+   );
+
+   update(
+    "Positive homogeneity",
+    eq(3*x,3*y,3*t,p)-3*value
+   );
+  }
+ }
+
+ const anisotropic=createYldMaterial(
+  yldExamples.strong.alpha,
+  8,
+  400
+ );
+
+ update(
+  "Anisotropic benchmark",
+  anisotropic.base-1.0912479432608122
+ );
+
+ update(
+  "Anisotropic benchmark",
+  yldRaw(
+   0.3,-0.4,0.2,anisotropic
+  )-0.7661311740377003
+ );
+
+ const d45=directional(45,anisotropic);
+
+ update(
+  "Anisotropic benchmark",
+  d45.tension-1.0133259976856945
+ );
+
+ update(
+  "Anisotropic benchmark",
+  d45.r-5.034210936333978
+ );
+
+ const singular=createYldMaterial(
+  yldExamples.singular.alpha,
+  8,
+  400
+ );
+
+ const shear=createYldMaterial(
+  yldExamples.shear.alpha,
+  8,
+  400
+ );
+
+ const singularDetected=
+  yldCondition(singular).ratio<1e-12;
+
+ const shearDetected=
+  yldCondition(shear).ratio<1e-12;
+
+ const successful=
+  Object.values(errors).every(
+   value=>Number.isFinite(value)&&value<1e-6
+  )&&
+  singularDetected&&
+  shearDetected;
+
+ console.group(
+  "YieldLab v1.0 — Yld2000-2d"
+ );
+
+ console.table(errors);
+
+ console.log(
+  "Singular transformation detected:",
+  singularDetected
+ );
+
+ console.log(
+  "Degenerate shear detected:",
+  shearDetected
+ );
+
+ if(successful){
+
+  console.info(
+   "Yld2000-2d numerical consistency tests passed."
+  );
+
+ }else{
+
+  console.error(
+   "Yld2000-2d numerical consistency tests failed."
+  );
+
+  $("warning").textContent=
+   "Yld2000-2d numerical consistency tests failed. Check the browser console.";
+
+  $("warning").style.display="block";
+ }
+
+ console.groupEnd();
+
+ return successful;
+}
+
+
 criterionSelfTest();
+
+// ==================================================
+// Yld2004-18p — Numerical consistency tests
+// ==================================================
+
+function yld04SelfTest(){
+
+ const errors={
+
+  "von Mises equivalence":0,
+
+  "Yld2000-2d isotropic equivalence":0,
+
+  "Directional isotropy":0,
+
+  "Plastic strain ratio":0,
+
+  "Tension-compression symmetry":0,
+
+  "Positive homogeneity":0,
+
+  "Transformation exchange":0,
+
+  "Inactive shear coefficients":0,
+
+  "Anisotropic benchmark":0
+
+ };
+
+ const update=(name,error)=>{
+
+  errors[name]=Math.max(
+   errors[name],
+   Math.abs(error)
+  );
+ };
+
+ const vm={
+  model:"mises",
+  base:1,
+  s:400
+ };
+
+ for(const m of [2,6,8,12,20]){
+
+  const p=createYld04Material(
+   Array(9).fill(1),
+   Array(9).fill(1),
+   m,
+   400
+  );
+
+  const yld2=createYldMaterial(
+   Array(8).fill(1),
+   m,
+   400
+  );
+
+  for(let i=0;i<=90;i++){
+
+   const d=directional(i,p);
+
+   update(
+    "Directional isotropy",
+    d.tension-1
+   );
+
+   update(
+    "Directional isotropy",
+    d.compression-1
+   );
+
+   update(
+    "Plastic strain ratio",
+    d.r-1
+   );
+  }
+
+  for(let i=0;i<=360;i++){
+
+   const x=Math.cos(rad(i));
+   const y=Math.sin(rad(i));
+
+   const t=0.37*Math.sin(rad(3*i));
+
+   const value=eq(x,y,t,p);
+
+   if(m===2){
+
+    update(
+     "von Mises equivalence",
+     value-eq(x,y,t,vm)
+    );
+   }
+
+   update(
+    "Yld2000-2d isotropic equivalence",
+    value-eq(x,y,t,yld2)
+   );
+
+   update(
+    "Tension-compression symmetry",
+    value-eq(-x,-y,-t,p)
+   );
+
+   update(
+    "Positive homogeneity",
+    eq(3*x,3*y,3*t,p)-3*value
+   );
+  }
+ }
+
+ const example=yld04Examples.strong;
+
+ const anisotropic=createYld04Material(
+  example.left,
+  example.right,
+  example.m,
+  400
+ );
+
+ const exchanged=createYld04Material(
+  example.right,
+  example.left,
+  example.m,
+  400
+ );
+
+ const modifiedLeft=example.left.slice();
+ const modifiedRight=example.right.slice();
+
+ modifiedLeft[6]=3.5;
+ modifiedLeft[7]=0.1;
+
+ modifiedRight[6]=0.2;
+ modifiedRight[7]=4.0;
+
+ const modified=createYld04Material(
+  modifiedLeft,
+  modifiedRight,
+  example.m,
+  400
+ );
+
+ for(let i=0;i<=360;i++){
+
+  const x=Math.cos(rad(i));
+  const y=Math.sin(rad(i));
+  const t=0.33*Math.sin(rad(5*i));
+
+  const value=eq(x,y,t,anisotropic);
+
+  update(
+   "Transformation exchange",
+   value-eq(x,y,t,exchanged)
+  );
+
+  update(
+   "Inactive shear coefficients",
+   value-eq(x,y,t,modified)
+  );
+
+  update(
+   "Tension-compression symmetry",
+   value-eq(-x,-y,-t,anisotropic)
+  );
+ }
+
+ update(
+  "Anisotropic benchmark",
+  anisotropic.base-1.0125625409618868
+ );
+
+ update(
+  "Anisotropic benchmark",
+  yld04Raw(
+   0.3,-0.4,0.2,anisotropic
+  )-0.7525981368866331
+ );
+
+ const singular=createYld04Material(
+  yld04Examples.singular.left,
+  yld04Examples.singular.right,
+  8,
+  400
+ );
+
+ const shear=createYld04Material(
+  yld04Examples.shear.left,
+  yld04Examples.shear.right,
+  8,
+  400
+ );
+
+ const singularDetected=
+  yld04Condition(singular).ratio<1e-12;
+
+ const shearDetected=
+  yld04Condition(shear).ratio<1e-12;
+
+ const successful=
+  Object.values(errors).every(
+   value=>Number.isFinite(value)&&value<1e-6
+  )&&
+  singularDetected&&
+  shearDetected;
+
+ console.group(
+  "YieldLab v1.0 — Yld2004-18p"
+ );
+
+ console.table(errors);
+
+ console.log(
+  "Singular transformation detected:",
+  singularDetected
+ );
+
+ console.log(
+  "Degenerate shear detected:",
+  shearDetected
+ );
+
+ if(successful){
+
+  console.info(
+   "Yld2004-18p numerical consistency tests passed."
+  );
+
+ }else{
+
+  console.error(
+   "Yld2004-18p numerical consistency tests failed."
+  );
+
+  $("warning").textContent=
+   "Yld2004-18p numerical consistency tests failed. Check the browser console.";
+
+  $("warning").style.display="block";
+ }
+
+ console.groupEnd();
+
+ return successful;
+}
+
+
+yldSelfTest();
+yld04SelfTest();
+
+
 
 </script>
 </body>
