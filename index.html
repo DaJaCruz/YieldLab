@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YieldLab — CPB06 Interactive Explorer</title>
+<title>YieldLab — Interactive Yield Criteria Explorer</title>
 
 <style>
 *{box-sizing:border-box}
@@ -229,7 +229,7 @@ footer a:hover{text-decoration:underline}
  .metric strong{font-size:21px}
 }
 
-/* YieldLab v0.7 — Material diagnostics */
+/* YieldLab v0.8 — Material diagnostics */
 
 #diagnosticsCard {
  min-width: 0;
@@ -363,6 +363,114 @@ button:disabled {
  opacity: 0.45;
  cursor: not-allowed;
 }
+
+
+/* YieldLab v0.8 — Multiple yield criteria */
+
+[hidden] {
+ display: none !important;
+}
+
+.criterionControl {
+ margin-top: 0;
+ margin-bottom: 12px;
+}
+
+#criterion {
+ width: 100%;
+ font-weight: 600;
+ color: #174e70;
+}
+
+#criterionDescription {
+ margin: 8px 0 16px;
+ line-height: 1.55;
+}
+
+.criterionLabel {
+ font-size: 12px;
+ font-weight: 600;
+ margin: 12px 0 7px;
+ color: #353b41;
+}
+
+#hillPreset {
+ width: 100%;
+ margin-bottom: 12px;
+}
+
+.hillRow {
+ padding: 9px 0;
+ border-bottom: 1px solid #e4e6e8;
+}
+
+.hillRow:last-child {
+ border-bottom: none;
+}
+
+.hillHeader {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ margin-bottom: 6px;
+}
+
+.hillHeader label {
+ font-size: 13px;
+ font-weight: 600;
+ color: #30363c;
+}
+
+.hillHeader input[type="number"] {
+ width: 100px;
+ text-align: right;
+}
+
+.hillRow input[type="range"] {
+ width: 100%;
+ margin: 4px 0;
+}
+
+.criterionNote {
+ margin-top: 15px;
+ line-height: 1.6;
+}
+
+.criterionEquation {
+ margin-top: 15px;
+ font-size: 12px;
+}
+
+.criterionEquation summary {
+ cursor: pointer;
+ color: #005b87;
+}
+
+.equationBox {
+ background: #f7f8f9;
+ border: 1px solid #e0e3e5;
+ padding: 13px 10px;
+ margin: 12px 0;
+ font-family: Georgia,serif;
+ font-size: 14px;
+ line-height: 1.8;
+ text-align: center;
+}
+
+#referenceStatus {
+ font-size: 12px;
+ line-height: 1.6;
+ overflow-wrap: anywhere;
+}
+
+#datasetCriterionNote {
+ font-size: 12px;
+ line-height: 1.6;
+ color: #67717a;
+ margin-bottom: 12px;
+}
+
 
 </style>
 <style id="engineering-theme">
@@ -1005,7 +1113,7 @@ footer a:hover {
   <div class="logo">Yield<span>Lab</span></div>
   <div class="subtitle">Interactive plasticity and material modelling</div>
  </div>
- <div class="badge">CPB06 / PLANE STRESS</div>
+ <div class="badge">YIELD CRITERIA / PLANE STRESS</div>
  <div>
   <strong>ReachOptimum</strong>
   <div class="subtitle">Computational Plasticity · v0.4</div>
@@ -1016,9 +1124,26 @@ footer a:hover {
 <aside>
 
 <section class="card">
- <h3>01 / Material model</h3>
+ <h3>01 / Yield criterion</h3>
 
- <select id="preset">
+ 
+<div class="control criterionControl">
+ <label for="criterion">Yield criterion</label>
+
+ <select id="criterion">
+  <option value="mises">von Mises (1913)</option>
+  <option value="hill48">Hill48 (1948)</option>
+  <option value="cpb06" selected>CPB06 (2006)</option>
+ </select>
+</div>
+
+<div id="criterionDescription" class="small"></div>
+
+<div id="cpbPresetLabel" class="criterionLabel">
+ Material preset
+</div>
+
+<select id="preset">
   <option value="custom">Custom material</option>
   <option value="mises">Isotropic · von Mises</option>
   <option value="iso6">Isotropic · CPB06 a = 6</option>
@@ -1063,6 +1188,82 @@ footer a:hover {
 
 <section class="card">
  <h3>02 / Anisotropy parameters</h3>
+<div id="hillPanel" hidden>
+
+ <div class="criterionLabel">Material preset</div>
+
+ <select id="hillPreset">
+  <option value="custom">Custom material</option>
+  <option value="isotropic">Isotropic · von Mises</option>
+  <option value="example" selected>Orthotropic · Example</option>
+  <option value="strong">Strong anisotropy</option>
+  <option value="negative">Negative r-values</option>
+  <option value="singular">Singular transformation</option>
+ </select>
+
+ <div id="hillCoefficients"></div>
+
+ <div class="buttons">
+  <button type="button" id="hillIsotropic">
+   Isotropic
+  </button>
+
+  <button type="button" id="hillRandom">
+   Randomize
+  </button>
+ </div>
+
+ <div class="small criterionNote">
+
+  F, G, H and N control the plane-stress response.
+  L and M are associated with out-of-plane shear
+  and are inactive under plane-stress conditions.
+
+ </div>
+
+ <details class="criterionEquation">
+
+  <summary>Hill48 formulation</summary>
+
+  <div class="equationBox">
+   Φ = Fσ₂₂² + Gσ₁₁²
+   + H(σ₁₁ − σ₂₂)²
+   + 2Nσ₁₂²
+  </div>
+
+  <div class="small">
+   The equivalent stress is normalized using
+   the rolling-direction tensile yield stress.
+  </div>
+
+ </details>
+
+</div>
+
+<div id="misesPanel" hidden>
+
+ <div class="small">
+
+  The von Mises criterion is isotropic and
+  requires no anisotropy coefficients.
+
+ </div>
+
+ <div class="equationBox">
+  σ̄² = σ₁₁² − σ₁₁σ₂₂
+  + σ₂₂² + 3σ₁₂²
+ </div>
+
+ <div class="small">
+
+  The normalized uniaxial yield stress and
+  plastic strain ratio are equal to one
+  in every loading direction.
+
+ </div>
+
+</div>
+
 
  <label class="small">
   <input type="checkbox" id="symmetric" checked>
@@ -1149,7 +1350,7 @@ footer a:hover {
   <summary>About these checks</summary>
 
   <p>
-   The material response is evaluated under
+   Criterion-specific checks are performed under
    plane-stress conditions.
   </p>
 
@@ -1197,10 +1398,10 @@ footer a:hover {
  <canvas id="locus"></canvas>
 
  <div class="legend">
-  <span><i style="color:#005A8D"></i>CPB06</span>
+  <span><i style="color:#005A8D"></i><span id="activeCriterionName">CPB06</span></span>
   <span><i style="color:#909497"></i>von Mises</span>
   <span><i style="color:#397568"></i>Plastic flow</span>
-  <span><i style="color:#C65D21"></i>Reference</span>
+  <span><i style="color:#C65D21"></i><span id="referenceCriterionName">Reference</span></span>
  </div>
 
  
@@ -1347,7 +1548,7 @@ footer a:hover {
   <a href="mailto:djcruz@ua.pt">djcruz@ua.pt</a>
  </div>
  <div style="margin-top:10px">
-  YieldLab v0.4 · CPB06 Interactive Explorer
+  YieldLab v0.4 · Interactive Yield Criteria Explorer
  </div>
  <div style="font-size:10px">
   JavaScript implementation · UMMDp cross-validation pending
@@ -1446,7 +1647,7 @@ function setC(c){
  names.forEach((n,i)=>$(n).value=c[i]);
 }
 
-function parameters(){
+function cpbParameters(){
  const c=names.map(n=>parseFloat($(n).value));
  const a=+$("a").value;
  const k=+$("k").value;
@@ -1466,7 +1667,7 @@ function parameters(){
 
 // CPB06 equivalent stress under plane stress
 
-function raw(x,y,t,p){
+function cpbRaw(x,y,t,p){
  const {c,a,k}=p;
 
  const u=(2*x-y)/3;
@@ -1999,7 +2200,7 @@ function drawSurface(){
 
 
 // ==================================================
-// YieldLab v0.7
+// YieldLab v0.8
 // Plane-stress material diagnostics
 // ==================================================
 
@@ -2171,7 +2372,7 @@ function refineThicknessRoot(left,right,p){
 // Material evaluation
 // --------------------------------------------------
 
-function materialDiagnostics(){
+function cpbDiagnostics(){
 
  const checks=[];
 
@@ -2803,7 +3004,7 @@ function randomize(){
  draw();
 }
 
-function saveReference(){
+function legacySaveReference(){
  try{
   const p=parameters();
   reference={...p,c:p.c.slice()};
@@ -2819,12 +3020,14 @@ function saveReference(){
 }
 
 function clearReference(){
+ const referenceLabel=$("referenceCriterionName");
+ if(referenceLabel)referenceLabel.textContent="Reference";
  reference=null;
  $("referenceStatus").textContent="";
  draw();
 }
 
-function resetAll(){
+function resetCPB06(){
  $("shearSection").value=0;
  setC(example);
  $("a").value=6;
@@ -3042,7 +3245,7 @@ function exportCSV(){
   new Blob([data],{type:"text/csv;charset=utf-8"})
  );
 
- download("YieldLab_CPB06_curves.csv",url);
+ download("YieldLab_"+criterionName(activeCriterion())+"_curves.csv",url);
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
@@ -3075,7 +3278,910 @@ $("shearSection").addEventListener("input", () => {
 
 window.addEventListener("resize",draw);
 
+
+// ==================================================
+// YieldLab v0.8 — Yield criteria engine
+// ==================================================
+
+function activeCriterion(){
+ return $("criterion").value;
+}
+
+function criterionName(model){
+
+ return {
+  mises:"von Mises",
+  hill48:"Hill48",
+  cpb06:"CPB06"
+ }[model] || "CPB06";
+}
+
+const hillExamples={
+
+ isotropic:{
+  F:0.5,
+  G:0.5,
+  H:0.5,
+  N:1.5
+ },
+
+ example:{
+  F:0.4,
+  G:0.6,
+  H:0.4,
+  N:1.3
+ },
+
+ strong:{
+  F:0.25,
+  G:0.75,
+  H:0.25,
+  N:2.1
+ },
+
+ negative:{
+  F:0.5,
+  G:0.5,
+  H:0.5,
+  N:0.25
+ },
+
+ singular:{
+  F:0,
+  G:1,
+  H:0,
+  N:1.5
+ }
+
+};
+
+// --------------------------------------------------
+// Hill48 input controls
+// --------------------------------------------------
+
+function createHillControls(){
+
+ const container=$("hillCoefficients");
+
+ for(const name of ["F","G","H","N"]){
+
+  const row=document.createElement("div");
+
+  row.className="hillRow";
+
+  row.innerHTML=`
+   <div class="hillHeader">
+    <label for="hill${name}">${name}</label>
+
+    <input
+     type="number"
+     id="hill${name}"
+     step="0.01"
+     value="${hillExamples.example[name]}"
+    >
+   </div>
+
+   <input
+    type="range"
+    id="hillSlider${name}"
+    min="-1"
+    max="3"
+    step="0.01"
+    value="${hillExamples.example[name]}"
+    aria-label="Hill48 coefficient ${name}"
+   >
+  `;
+
+  container.appendChild(row);
+
+  const number=$("hill"+name);
+  const slider=$("hillSlider"+name);
+
+  number.addEventListener("input",()=>{
+
+   const value=number.valueAsNumber;
+
+   if(Number.isFinite(value)){
+
+    slider.min=Math.min(-1,Math.floor(value));
+    slider.max=Math.max(3,Math.ceil(value));
+    slider.value=value;
+   }
+
+   $("hillPreset").value="custom";
+   draw();
+  });
+
+  slider.addEventListener("input",()=>{
+
+   number.value=slider.value;
+   $("hillPreset").value="custom";
+   draw();
+  });
+ }
+}
+
+function setHill(values){
+
+ for(const name of ["F","G","H","N"]){
+
+  const value=values[name];
+
+  $("hill"+name).value=value;
+
+  const slider=$("hillSlider"+name);
+
+  slider.min=Math.min(-1,Math.floor(value));
+  slider.max=Math.max(3,Math.ceil(value));
+  slider.value=value;
+ }
+}
+
+function readHill(){
+
+ return {
+  F:$("hillF").valueAsNumber,
+  G:$("hillG").valueAsNumber,
+  H:$("hillH").valueAsNumber,
+  N:$("hillN").valueAsNumber
+ };
+}
+
+// --------------------------------------------------
+// Equivalent stress functions
+// --------------------------------------------------
+
+function misesRaw(x,y,t){
+
+ return Math.sqrt(
+  x*x-x*y+y*y+3*t*t
+ );
+}
+
+function hillRaw(x,y,t,p){
+
+ const {F,G,H,N}=p.hill;
+
+ const q=
+  F*y*y+
+  G*x*x+
+  H*(x-y)*(x-y)+
+  2*N*t*t;
+
+ return q>=0?Math.sqrt(q):NaN;
+}
+
+// The original CPB06 implementation remains
+// available for all existing material presets.
+
+function raw(x,y,t,p){
+
+ if(p.model==="mises"){
+  return misesRaw(x,y,t);
+ }
+
+ if(p.model==="hill48"){
+  return hillRaw(x,y,t,p);
+ }
+
+ return cpbRaw(x,y,t,p);
+}
+
+// --------------------------------------------------
+// Unified material parameters
+// --------------------------------------------------
+
+function parameters(){
+
+ const model=activeCriterion();
+
+ if(model==="cpb06"){
+
+  const p=cpbParameters();
+
+  p.model="cpb06";
+
+  return p;
+ }
+
+ const s=$("sigma0").valueAsNumber;
+
+ if(!Number.isFinite(s)||s<=0){
+  throw Error(
+   "Enter a positive reference yield stress."
+  );
+ }
+
+ const p={
+  model,
+  s,
+  a:2,
+  k:0,
+  c:I.slice(),
+  base:1
+ };
+
+ if(model==="hill48"){
+
+  p.hill=readHill();
+
+  p.base=raw(1,0,0,p);
+
+  if(
+   !Number.isFinite(p.base)||
+   p.base<=1e-10
+  ){
+   throw Error(
+    "Invalid Hill48 rolling-direction normalization."
+   );
+  }
+ }
+
+ return p;
+}
+
+// --------------------------------------------------
+// Material diagnostics
+// --------------------------------------------------
+
+function materialDiagnostics(){
+
+ const model=activeCriterion();
+
+ if(model==="cpb06"){
+  return cpbDiagnostics();
+ }
+
+ const checks=[];
+ const roots=[];
+
+ const add=(level,title,message)=>{
+  checks.push({level,title,message});
+ };
+
+ const s=$("sigma0").valueAsNumber;
+
+ if(!Number.isFinite(s)||s<=0){
+
+  add(
+   "error",
+   "Reference stress",
+   "Enter a positive reference yield stress."
+  );
+
+  return {checks,roots};
+ }
+
+ add(
+  "pass",
+  "Reference stress",
+  "The reference yield stress is positive."
+ );
+
+ if(model==="mises"){
+
+  add(
+   "pass",
+   "Convexity",
+   "The von Mises yield function is convex."
+  );
+
+  add(
+   "pass",
+   "Plane-stress yield surface boundedness",
+   "The plane-stress yield surface is bounded."
+  );
+
+  add(
+   "pass",
+   "Directional yield stress",
+   "The normalized uniaxial yield stress is equal to one."
+  );
+
+  add(
+   "pass",
+   "Plastic flow",
+   "Associated isotropic plastic flow."
+  );
+
+  add(
+   "pass",
+   "r-value continuity",
+   "The plastic strain ratio is equal to one in every direction."
+  );
+
+  return {checks,roots};
+ }
+
+ // Hill48 quadratic form under plane stress.
+
+ const {F,G,H,N}=readHill();
+
+ if(
+  ![F,G,H,N].every(Number.isFinite)
+ ){
+
+  add(
+   "error",
+   "Hill48 coefficients",
+   "Enter finite values for F, G, H and N."
+  );
+
+  return {checks,roots};
+ }
+
+ const A=G+H;
+ const B=F+H;
+
+ const upper=
+  (A+B+Math.hypot(A-B,2*H))/2;
+
+ const determinant=F*G+F*H+G*H;
+
+ const lower=upper>0
+  ?determinant/upper
+  :(A+B-Math.hypot(A-B,2*H))/2;
+
+ const minimum=Math.min(lower,2*N);
+ const maximum=Math.max(upper,2*N);
+
+ if(minimum<0){
+
+  add(
+   "error",
+   "Convexity",
+   "The Hill48 quadratic form is indefinite. Review F, G, H and N."
+  );
+
+  return {checks,roots};
+ }
+
+ add(
+  "pass",
+  "Convexity",
+  "The Hill48 quadratic form is positive semidefinite."
+ );
+
+ if(
+  !(maximum>0)||
+  minimum<=maximum*1e-12
+ ){
+
+  add(
+   "error",
+   "Plane-stress yield surface boundedness",
+   "The Hill48 quadratic form is singular or numerically singular."
+  );
+
+  return {checks,roots};
+ }
+
+ add(
+  "pass",
+  "Plane-stress yield surface boundedness",
+  "The Hill48 quadratic form is positive definite."
+ );
+
+ if(minimum/maximum<1e-5){
+
+  add(
+   "warn",
+   "Transformation conditioning",
+   "The quadratic form is poorly conditioned."
+  );
+ }
+
+ if(!(A>1e-20)){
+
+  add(
+   "error",
+   "Normalization",
+   "The coefficient G + H must be positive and sufficiently large."
+  );
+
+  return {checks,roots};
+ }
+
+ const p=parameters();
+
+ let invalidStress=false;
+ let invalidFlow=false;
+ let negative=false;
+ let singular=false;
+ let previous=null;
+
+ let minimumR=Infinity;
+ let minimumAngle=0;
+
+ for(let i=0;i<=360;i++){
+
+  const theta=i*0.25;
+
+  const d=directional(theta,p);
+
+  if(
+   !Number.isFinite(d.tension)||
+   !Number.isFinite(d.compression)||
+   d.tension<=0||
+   d.compression<=0
+  ){
+   invalidStress=true;
+  }
+
+  if(
+   !Number.isFinite(d.flowNorm)||
+   d.flowNorm<1e-12
+  ){
+   invalidFlow=true;
+  }
+
+  if(
+   !Number.isFinite(d.r)||
+   Math.abs(d.thickness)<
+   1e-5*Math.max(d.flowNorm,1e-12)
+  ){
+   singular=true;
+  }
+
+  if(
+   previous&&
+   previous.thickness*d.thickness<0
+  ){
+
+   roots.push(
+    refineThicknessRoot(
+     previous.theta,
+     theta,
+     p
+    )
+   );
+
+   singular=true;
+  }
+
+  if(Number.isFinite(d.r)&&d.r<-1e-6){
+
+   negative=true;
+
+   if(d.r<minimumR){
+    minimumR=d.r;
+    minimumAngle=theta;
+   }
+  }
+
+  previous=d;
+ }
+
+ add(
+  invalidStress?"error":"pass",
+  "Directional yield stress",
+  invalidStress
+   ?"Invalid directional yield stress detected."
+   :"Finite and positive at all sampled orientations."
+ );
+
+ add(
+  invalidFlow?"error":"pass",
+  "Plastic flow",
+  invalidFlow
+   ?"Invalid plastic flow gradient detected."
+   :"Finite and non-zero at all sampled orientations."
+ );
+
+ let singularMessage=
+  "No singularity detected in the sampled angular range.";
+
+ if(singular){
+
+  singularMessage=
+   "A vanishing or nearly vanishing thickness strain rate was detected.";
+
+  if(roots.length){
+
+   singularMessage+=
+    " Critical orientation: "+
+    roots.map(x=>x.toFixed(2)+"°").join(", ")+".";
+  }
+ }
+
+ add(
+  singular?"warn":"pass",
+  "r-value continuity",
+  singularMessage
+ );
+
+ add(
+  negative?"warn":"pass",
+  "r-value sign",
+  negative
+   ?"Minimum sampled r = "+
+    minimumR.toFixed(3)+
+    " at θ = "+
+    minimumAngle.toFixed(2)+"°."
+   :"No negative finite r-values detected."
+ );
+
+ return {checks,roots};
+}
+
+// --------------------------------------------------
+// Cross-criterion comparison
+// --------------------------------------------------
+
+function saveReference(){
+
+ if(!current)return;
+
+ try{
+
+  const p=parameters();
+
+  reference={
+   ...p,
+   c:p.c.slice(),
+   hill:p.hill?{...p.hill}:undefined
+  };
+
+  updateReferenceLabel();
+
+  draw();
+
+ }catch(error){
+
+  $("warning").textContent=error.message;
+  $("warning").style.display="block";
+ }
+}
+
+function updateReferenceLabel(){
+
+ const label=$("referenceCriterionName");
+
+ if(!reference){
+
+  $("referenceStatus").textContent="";
+
+  if(label){
+   label.textContent="Reference";
+  }
+
+  return;
+ }
+
+ const name=criterionName(reference.model);
+
+ let description=
+  "Reference: "+name;
+
+ if(reference.model==="cpb06"){
+
+  description+=
+   " · a = "+reference.a+
+   " · k = "+reference.k.toFixed(2);
+
+ }else if(reference.model==="hill48"){
+
+  const {F,G,H,N}=reference.hill;
+
+  description+=
+   " · F = "+F+
+   " · G = "+G+
+   " · H = "+H+
+   " · N = "+N;
+ }
+
+ description+=
+  " · σ₀ = "+reference.s+" MPa";
+
+ $("referenceStatus").textContent=description;
+
+ if(label){
+  label.textContent=name+" (reference)";
+ }
+}
+
+// --------------------------------------------------
+// Adaptive interface
+// --------------------------------------------------
+
+function updateCriterionUI(){
+
+ const model=activeCriterion();
+
+ const cpb=model==="cpb06";
+ const hill=model==="hill48";
+ const mises=model==="mises";
+
+ const descriptions={
+
+  mises:
+   "Isotropic quadratic yield criterion.",
+
+  hill48:
+   "Orthotropic quadratic yield criterion with tension-compression symmetry.",
+
+  cpb06:
+   "Orthotropic yield criterion with strength differential effects."
+ };
+
+ $("criterionDescription").textContent=
+  descriptions[model];
+
+ $("preset").hidden=!cpb;
+ $("cpbPresetLabel").hidden=!cpb;
+
+ $("a").closest(".control").hidden=!cpb;
+ $("k").closest(".control").hidden=!cpb;
+
+ $("symmetric").closest("label").hidden=!cpb;
+
+ $("matrix").hidden=!cpb;
+ $("advanced").hidden=!cpb;
+
+ const identityButton=
+  document.querySelector(
+   'button[onclick="identity()"]'
+  );
+
+ if(identityButton){
+
+  const buttons=identityButton.closest(".buttons");
+
+  if(buttons)buttons.hidden=!cpb;
+ }
+
+ $("hillPanel").hidden=!hill;
+ $("misesPanel").hidden=!mises;
+
+ const activeLabel=$("activeCriterionName");
+
+ if(activeLabel){
+  activeLabel.textContent=criterionName(model);
+ }
+
+ const dataset=$("file").closest(".card");
+
+ if(dataset){
+
+  let note=$("datasetCriterionNote");
+
+  if(!note){
+
+   note=document.createElement("div");
+
+   note.id="datasetCriterionNote";
+
+   $("file").before(note);
+  }
+
+  note.hidden=cpb;
+
+  note.textContent=
+   "CSV material import is currently available for CPB06. Curve export remains available for all criteria.";
+
+  $("file").hidden=!cpb;
+
+  const sampleControl=$("sample").closest(".control");
+
+  if(sampleControl)sampleControl.hidden=!cpb;
+
+  const previous=dataset.querySelector(
+   'button[onclick="changeSample(-1)"]'
+  );
+
+  if(previous){
+
+   const buttons=previous.closest(".buttons");
+
+   if(buttons)buttons.hidden=!cpb;
+  }
+
+  $("status").hidden=!cpb;
+ }
+
+ updateReferenceLabel();
+}
+
+// --------------------------------------------------
+// Reset material
+// --------------------------------------------------
+
+function resetAll(){
+
+ const model=activeCriterion();
+
+ reference=null;
+
+ $("referenceStatus").textContent="";
+
+ if(model==="cpb06"){
+
+  resetCPB06();
+  updateCriterionUI();
+
+  return;
+ }
+
+ $("sigma0").value=400;
+ $("theta").value=45;
+ $("phi").value=35;
+ $("normal").checked=true;
+ $("shearSection").value=0;
+
+ yaw=-0.65;
+ pitch=0.55;
+
+ if(model==="hill48"){
+
+  setHill(hillExamples.example);
+
+  $("hillPreset").value="example";
+ }
+
+ updateCriterionUI();
+ draw();
+}
+
+// --------------------------------------------------
+// Initialization
+// --------------------------------------------------
+
+function initializeCriteria(){
+
+ createHillControls();
+
+ $("criterion").addEventListener("change",()=>{
+
+  $("shearSection").value=0;
+
+  updateCriterionUI();
+
+  draw();
+ });
+
+ $("hillPreset").addEventListener("change",()=>{
+
+  const preset=hillExamples[$("hillPreset").value];
+
+  if(!preset)return;
+
+  setHill(preset);
+
+  $("shearSection").value=0;
+
+  draw();
+ });
+
+ $("hillIsotropic").addEventListener("click",()=>{
+
+  $("hillPreset").value="isotropic";
+
+  setHill(hillExamples.isotropic);
+
+  draw();
+ });
+
+ $("hillRandom").addEventListener("click",()=>{
+
+  const random=(a,b)=>
+   +(a+(b-a)*Math.random()).toFixed(3);
+
+  setHill({
+   F:random(0.15,1.2),
+   G:random(0.15,1.2),
+   H:random(0.15,1.2),
+   N:random(0.5,2.5)
+  });
+
+  $("hillPreset").value="custom";
+
+  draw();
+ });
+
+ updateCriterionUI();
+}
+
+// --------------------------------------------------
+// Numerical consistency tests
+// --------------------------------------------------
+
+function criterionSelfTest(){
+
+ const mises={
+  model:"mises",
+  base:1,
+  s:400
+ };
+
+ const hill={
+  model:"hill48",
+  hill:{...hillExamples.isotropic},
+  base:1,
+  s:400
+ };
+
+ const cpb={
+  model:"cpb06",
+  a:2,
+  k:0,
+  c:I.slice(),
+  s:400
+ };
+
+ cpb.base=raw(1,0,0,cpb);
+
+ let stressError=0;
+ let rError=0;
+
+ for(let i=0;i<=90;i++){
+
+  const vm=directional(i,mises);
+  const h=directional(i,hill);
+  const c=directional(i,cpb);
+
+  stressError=Math.max(
+   stressError,
+   Math.abs(vm.tension-h.tension),
+   Math.abs(vm.tension-c.tension),
+   Math.abs(vm.compression-h.compression),
+   Math.abs(vm.compression-c.compression)
+  );
+
+  rError=Math.max(
+   rError,
+   Math.abs(vm.r-1),
+   Math.abs(h.r-1),
+   Math.abs(c.r-1)
+  );
+ }
+
+ for(let i=0;i<=360;i++){
+
+  const x=Math.cos(rad(i));
+  const y=Math.sin(rad(i));
+  const t=0.3*Math.sin(rad(3*i));
+
+  stressError=Math.max(
+   stressError,
+   Math.abs(eq(x,y,t,mises)-eq(x,y,t,hill)),
+   Math.abs(eq(x,y,t,mises)-eq(x,y,t,cpb))
+  );
+ }
+
+ console.table({
+  "Equivalent stress error":stressError,
+  "Plastic strain ratio error":rError
+ });
+
+ if(
+  !Number.isFinite(stressError)||
+  !Number.isFinite(rError)||
+  stressError>1e-8||
+  rError>1e-6
+ ){
+
+  console.error(
+   "YieldLab numerical consistency tests failed."
+  );
+
+  $("warning").textContent=
+   "Numerical consistency test failed. Check the browser console.";
+
+  $("warning").style.display="block";
+
+ }else{
+
+  console.info(
+   "YieldLab v0.8 numerical consistency tests passed."
+  );
+ }
+}
+
+
+initializeCriteria();
 draw();
+criterionSelfTest();
+
 </script>
 </body>
 </html>

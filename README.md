@@ -1,114 +1,106 @@
 # YieldLab
 
-An interactive educational tool for visualizing yield criteria and exploring the influence of constitutive parameters on the plastic behaviour of materials.
+[![Version](https://img.shields.io/badge/version-0.8-005b87)](https://github.com/DaJaCruz/YieldLab)
+[![License](https://img.shields.io/badge/license-MIT-397654)](LICENSE)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live-005b87)](https://dajacruz.github.io/YieldLab/)
 
-YieldLab provides an interactive environment for investigating the relationship between constitutive parameters, yield surface geometry and directional material properties.
+**An interactive educational tool for exploring and comparing yield criteria in metal plasticity.**
 
-The application runs directly in a web browser without installation or external dependencies.
+YieldLab enables the visualization of yield surfaces, anisotropic
+material behaviour, directional mechanical properties and associated
+plastic flow under plane-stress conditions.
+
+The application runs entirely in the browser, without installation,
+external dependencies or server-side computation.
+
+### [Open YieldLab](https://dajacruz.github.io/YieldLab/)
 
 ## Available yield criteria
 
-| Yield criterion | Authors | Year |
-|---|---|---|
-| CPB06 | Cazacu, Plunkett and Barlat | 2006 |
+| Yield criterion | Year | Behaviour |
+|---|---:|---|
+| von Mises | 1913 | Isotropic quadratic |
+| Hill48 | 1948 | Orthotropic quadratic |
+| CPB06 | 2006 | Orthotropic with strength differential effects |
+
+### Model capabilities
+
+| Feature | von Mises | Hill48 | CPB06 |
+|---|:---:|:---:|:---:|
+| Isotropic behaviour | ✓ | ✓ | ✓ |
+| Anisotropic behaviour | — | ✓ | ✓ |
+| Tension-compression asymmetry | — | — | ✓ |
+| Adjustable exponent | — | — | ✓ |
+| Associated plastic flow | ✓ | ✓ | ✓ |
+| Directional yield stress | ✓ | ✓ | ✓ |
+| Directional r-values | ✓ | ✓ | ✓ |
+| Material diagnostics | ✓ | ✓ | ✓ |
+| Cross-criterion comparison | ✓ | ✓ | ✓ |
 
 ## Features
 
-- Interactive adjustment of constitutive parameters
-- Two-dimensional yield loci
-- Interactive three-dimensional yield surfaces
-- Constant shear stress sections
-- Associated plastic flow visualization
-- Directional yield stresses in tension and compression
-- Directional Lankford coefficients (r-values)
-- Material comparison
-- CSV dataset import
-- PNG and CSV export
-- Offline operation
+### Interactive visualization
 
-## Getting started
+- Two-dimensional yield locus.
+- Interactive three-dimensional yield surface.
+- Adjustable shear stress cross-section.
+- Associated plastic flow direction.
+- Directional tensile and compressive yield stresses.
+- Directional plastic strain ratios (r-values).
+- Interactive loading orientation.
+- Real-time numerical indicators.
 
-Clone the repository or download its contents.
+### Material parameters
 
-```bash
-git clone https://github.com/DaJaCruz/YieldLab.git
-```
+The parameter controls automatically adapt to the selected yield
+criterion.
 
-Open `index.html` in a modern web browser.
-
-All numerical calculations are performed locally using JavaScript.
-
-## CPB06 yield criterion
-
-The Cazacu–Plunkett–Barlat criterion describes orthotropic yielding and tension–compression asymmetry through a linear transformation of the deviatoric stress tensor.
-
-$$
-\boldsymbol{\Sigma}=\mathbb{C}:\mathbf{s}
-$$
-
-The equivalent stress is defined as
-
-$$
-\bar{\sigma}=B\left[
-\sum_{i=1}^{3}
-\left(|\Sigma_i|-k\Sigma_i\right)^a
-\right]^{1/a}
-$$
-
-| Parameter | Description |
+| Criterion | Active parameters |
 |---|---|
-| $a$ | Yield criterion exponent |
-| $k$ | Strength differential parameter |
-| $\mathbb{C}$ | Linear transformation tensor |
-| $B$ | Normalization coefficient |
-| $\sigma_0$ | Reference yield stress |
+| von Mises | σ₀ |
+| Hill48 | F, G, H, N, σ₀ |
+| CPB06 | Cᵢⱼ, a, k, σ₀ |
 
-The current implementation considers plane-stress conditions.
+All equivalent stresses are normalized with respect to the
+uniaxial tensile yield stress in the rolling direction.
 
-## Example dataset
+Out-of-plane shear coefficients do not affect the current
+plane-stress representation.
 
-An illustrative dataset containing eight materials is available in [YieldLab_example.csv](examples/YieldLab_example.csv).
+### Cross-criterion comparison
 
-| Material | a | k | Description |
-|---|---:|---:|---|
-| 1 | 2 | 0.00 | von Mises reference |
-| 2 | 4 | 0.00 | Isotropic |
-| 3 | 6 | 0.00 | Isotropic |
-| 4 | 8 | 0.00 | Isotropic |
-| 5 | 6 | 0.25 | Positive strength differential parameter |
-| 6 | 6 | -0.25 | Negative strength differential parameter |
-| 7 | 6 | 0.00 | Orthotropic |
-| 8 | 6 | 0.12 | Orthotropic with strength differential |
+YieldLab allows different yield criteria and material parameter
+sets to be compared directly within the same graphical environment.
 
-All example materials use a reference yield stress of 400 MPa.
+1. Select a yield criterion.
+2. Define the material parameters.
+3. Click **Compare** to store the current material.
+4. Select another criterion or modify the material parameters.
+5. Compare the resulting yield loci and directional properties.
 
-## Numerical implementation
+| Control | Function |
+|---|---|
+| Compare | Store the current material as a reference. |
+| Clear | Remove the stored reference. |
+| Reset material | Restore the default material and clear the reference. |
 
-The CPB06 equivalent stress is evaluated directly in JavaScript.
-Numerical differentiation is used to calculate the plastic flow gradient and Lankford coefficients.
-
-Direct numerical verification against the original [UMMDp](https://github.com/migueljgoliveira/unified-material-model-driver-for-plasticity) Fortran implementation is pending.
-
-## Reference
-
-Cazacu, O., Plunkett, B., & Barlat, F. (2006). Orthotropic yield criterion for hexagonal close packed metals. *International Journal of Plasticity, 22*(7), 1171–1194.
+The reference is displayed in the yield locus and directional
+plots. The three-dimensional representation displays the active
+material.
 
 ## Material diagnostics
 
-YieldLab provides real-time material diagnostics to help users
+YieldLab provides real-time, criterion-specific diagnostics to
 identify potentially problematic combinations of constitutive
 parameters.
 
-The diagnostics are automatically updated whenever material
-parameters are modified or a material is loaded from a dataset.
-
 | Diagnostic | Description |
 |---|---|
-| Convexity | Checks the analytical convexity conditions of CPB06. |
-| Reference stress | Verifies the equivalent stress normalization. |
+| Convexity | Evaluates criterion-specific convexity conditions. |
+| Reference stress | Verifies the reference stress and normalization. |
 | Plane-stress yield surface boundedness | Checks whether the yield surface is bounded under plane-stress conditions. |
 | Transformation conditioning | Identifies singular or poorly conditioned transformations. |
-| Directional yield stress | Checks for finite and positive tensile and compressive yield stresses. |
+| Directional yield stress | Checks for finite and positive directional yield stresses. |
 | Plastic flow | Evaluates the plastic flow gradient. |
 | r-value continuity | Detects potential singularities and asymptotic behaviour. |
 | r-value sign | Identifies negative plastic strain ratios. |
@@ -121,38 +113,45 @@ parameters are modified or a material is loaded from a dataset.
 
 ### Diagnostic examples
 
-Four educational material presets are available to illustrate
-potentially problematic constitutive behaviour.
+Educational material presets illustrate different constitutive
+behaviours.
 
-| Preset | Behaviour |
-|---|---|
-| Negative r-values | Negative plastic strain ratios at intermediate loading orientations. |
-| Asymptotic r-values | Singular plastic strain ratios associated with a vanishing thickness strain rate. |
-| Unbounded yield locus | Loss of yield surface boundedness under transverse loading. |
-| Degenerate shear response | Loss of shear resistance due to a zero in-plane shear coefficient. |
+| Example | Hill48 | CPB06 |
+|---|:---:|:---:|
+| Negative r-values | ✓ | ✓ |
+| Asymptotic r-values | — | ✓ |
+| Singular transformation | ✓ | ✓ |
+| Unbounded yield locus | ✓ | ✓ |
+| Degenerate shear response | — | ✓ |
 
-### Numerical considerations
+Directional properties are sampled between 0° and 90° using an
+angular resolution of 0.25° for Hill48 and CPB06 diagnostics.
 
-Directional properties are evaluated between 0° and 90°
-using an angular resolution of 0.25°. Sign changes in the
-thickness plastic strain rate are refined numerically.
+Negative r-values are reported as warnings because their physical
+interpretation depends on the material and loading conditions.
 
-The analytical convexity conditions for CPB06 are evaluated
-independently of yield surface boundedness.
+These diagnostics do not establish experimental validity or
+guarantee convergence in finite element simulations.
 
-Negative r-values are reported as warnings because their
-physical interpretation depends on the material and loading
+## Numerical consistency
+
+YieldLab includes automatic numerical consistency tests based on
+the equivalence of the three yield criteria under isotropic
 conditions.
 
-These diagnostics are intended for educational purposes and
-preliminary material assessment. They do not establish
-experimental validity or guarantee convergence in finite
-element simulations.
+| Criterion | Isotropic configuration |
+|---|---|
+| von Mises | Default |
+| Hill48 | F = G = H = 0.5, N = 1.5 |
+| CPB06 | Identity transformation, a = 2, k = 0 |
 
-## Author
+Under these conditions, all three criteria should produce
+coincident yield surfaces, identical normalized directional yield
+stresses and unit plastic strain ratios.
 
-**Daniel J. Cruz**
+The consistency tests run automatically when the application
+opens. Results are available in the browser console.
 
-University of Aveiro, Portugal
+Independent cross-validation against the original UMMDp Fortran
+implementation remains pending.
 
-[djcruz@ua.pt](mailto:djcruz@ua.pt)
