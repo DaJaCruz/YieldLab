@@ -16,6 +16,10 @@ external dependencies or server-side computation.
 
 ### [Launch YieldLab](https://dajacruz.github.io/YieldLab/)
 
+Explore isotropic and kinematic hardening, yield surface
+evolution and cyclic plasticity with
+[HardeningLab](https://dajacruz.github.io/HardeningLab/).
+
 ## Available yield criteria
 
 | Yield criterion | Year | Behaviour |
@@ -276,6 +280,8 @@ YieldLab can be used to investigate
 5. Cazacu, O., Plunkett, B., & Barlat, F. (2006). Orthotropic yield criterion for hexagonal closed packed metals. *International Journal of Plasticity*, 22(7), 1171–1194. [DOI](https://doi.org/10.1016/j.ijplas.2005.06.001)
 
 ## Related projects
+
+- [HardeningLab](https://github.com/DaJaCruz/HardeningLab)
 
 - [Unified Material Model Driver for Plasticity (UMMDp)](https://github.com/migueljgoliveira/unified-material-model-driver-for-plasticity)
 - [Yield Criteria Visualization](https://github.com/migueljgoliveira/yield-criteria-visualization)

@@ -21,3 +21,5 @@ YieldLab_*.png
 README_v*_backup.md
 index_v*_backup*.html
 .yieldlab_*.tmp
+*backup*.html
+*backup*.md
