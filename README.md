@@ -1,6 +1,6 @@
 # YieldLab
 
-[![Version](https://img.shields.io/badge/version-0.8-005b87)](https://github.com/DaJaCruz/YieldLab)
+[![Version](https://img.shields.io/badge/version-0.9-005b87)](https://github.com/DaJaCruz/YieldLab)
 [![License](https://img.shields.io/badge/license-MIT-397654)](LICENSE)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live-005b87)](https://dajacruz.github.io/YieldLab/)
 
@@ -36,6 +36,8 @@ external dependencies or server-side computation.
 | Directional r-values | ✓ | ✓ | ✓ |
 | Material diagnostics | ✓ | ✓ | ✓ |
 | Cross-criterion comparison | ✓ | ✓ | ✓ |
+| 3D surface comparison | ✓ | ✓ | ✓ |
+| Interactive shear sections | ✓ | ✓ | ✓ |
 
 ## Features
 
@@ -43,6 +45,12 @@ external dependencies or server-side computation.
 
 - Two-dimensional yield locus.
 - Interactive three-dimensional yield surface.
+- Three-dimensional comparison between yield criteria.
+- Semi-transparent active surface and reference wireframe.
+- Synchronized three-dimensional rotation.
+- Common normalized spatial scale.
+- Simultaneous shear stress cross-sections.
+- Independent reference surface visibility.
 - Adjustable shear stress cross-section.
 - Associated plastic flow direction.
 - Directional tensile and compressive yield stresses.
@@ -76,7 +84,7 @@ sets to be compared directly within the same graphical environment.
 2. Define the material parameters.
 3. Click **Compare** to store the current material.
 4. Select another criterion or modify the material parameters.
-5. Compare the resulting yield loci and directional properties.
+5. Compare the yield loci, three-dimensional yield surfaces and directional properties.
 
 | Control | Function |
 |---|---|
@@ -84,9 +92,65 @@ sets to be compared directly within the same graphical environment.
 | Clear | Remove the stored reference. |
 | Reset material | Restore the default material and clear the reference. |
 
-The reference is displayed in the yield locus and directional
-plots. The three-dimensional representation displays the active
-material.
+The reference is displayed in the yield locus, three-dimensional
+yield surface and directional plots.
+
+### Three-dimensional surface comparison
+
+YieldLab enables the simultaneous visualization of two yield
+surfaces in a common normalized stress space.
+
+The active material is represented by a semi-transparent blue
+surface. The reference material is represented by an orange
+wireframe, allowing direct inspection of differences in yield
+surface geometry.
+
+| Graphical representation | Description |
+|---|---|
+| Blue semi-transparent surface | Active material |
+| Orange wireframe | Reference material |
+| Solid blue contour during comparison | Active shear section |
+| Dashed orange contour | Reference shear section |
+
+Both surfaces share the same spatial scale, viewing orientation
+and normalized shear coordinate.
+
+The three-dimensional representation corresponds to the
+plane-stress components σ₁₁, σ₂₂ and σ₁₂.
+
+#### Interactive controls
+
+| Control | Function |
+|---|---|
+| Click and drag | Rotate both surfaces simultaneously. |
+| Double-click | Restore the default viewing orientation. |
+| Show reference surface | Toggle the reference wireframe without removing the stored material. |
+| Shear stress slider | Adjust the common normalized shear section. |
+| Reset shear | Restore the zero-shear section. |
+
+#### Common shear sections
+
+The shear stress slider controls the normalized shear coordinate
+σ₁₂/σ₀ for both materials.
+
+When the selected shear section does not intersect the reference
+surface, its wireframe remains visible and a notification is
+displayed.
+
+This functionality allows the influence of anisotropy, yield
+criterion selection and tension-compression asymmetry to be
+investigated across different shear stress levels.
+
+#### Comparison capabilities
+
+| Representation | Active material | Reference material |
+|---|:---:|:---:|
+| Yield locus | ✓ | ✓ |
+| 3D yield surface | ✓ | ✓ |
+| Shear stress section | ✓ | ✓ |
+| Directional tensile yield stress | ✓ | ✓ |
+| Directional compressive yield stress | ✓ | ✓ |
+| Directional r-values | ✓ | ✓ |
 
 ## Material diagnostics
 

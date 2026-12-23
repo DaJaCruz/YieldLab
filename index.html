@@ -229,7 +229,7 @@ footer a:hover{text-decoration:underline}
  .metric strong{font-size:21px}
 }
 
-/* YieldLab v0.8 — Material diagnostics */
+/* YieldLab v0.9 — Material diagnostics */
 
 #diagnosticsCard {
  min-width: 0;
@@ -365,7 +365,7 @@ button:disabled {
 }
 
 
-/* YieldLab v0.8 — Multiple yield criteria */
+/* YieldLab v0.9 — Multiple yield criteria */
 
 [hidden] {
  display: none !important;
@@ -471,6 +471,106 @@ button:disabled {
  margin-bottom: 12px;
 }
 
+
+
+/* YieldLab v0.9 — 3D surface comparison */
+
+.surfaceComparison {
+ margin-top: 12px;
+ padding-top: 13px;
+ border-top: 1px solid #dedede;
+ font-size: 12px;
+ color: #555e67;
+}
+
+.surfaceComparisonControl {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ flex-wrap: wrap;
+}
+
+.surfaceComparisonControl label {
+ display: flex;
+ align-items: center;
+ gap: 7px;
+ font-size: 12px;
+ font-weight: normal;
+ cursor: pointer;
+}
+
+.surfaceComparisonControl input {
+ accent-color: #005b87;
+ margin: 0;
+}
+
+.surfaceComparisonLegend {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ flex-wrap: wrap;
+ gap: 18px;
+ margin: 12px 0;
+ font-size: 11.5px;
+}
+
+.surfaceLegendItem {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+}
+
+.surfaceLegendSolid {
+ display: inline-block;
+ width: 20px;
+ height: 11px;
+ background: rgba(0,91,135,.38);
+ border: 1px solid #005b87;
+}
+
+.surfaceLegendWire {
+ display: inline-block;
+ width: 20px;
+ height: 11px;
+ border: 1px solid #c65d21;
+ background:
+  repeating-linear-gradient(
+   90deg,
+   transparent 0,
+   transparent 4px,
+   rgba(198,93,33,.7) 4px,
+   rgba(198,93,33,.7) 5px
+  ),
+  repeating-linear-gradient(
+   0deg,
+   transparent 0,
+   transparent 4px,
+   rgba(198,93,33,.7) 4px,
+   rgba(198,93,33,.7) 5px
+  );
+}
+
+#surfaceComparisonStatus {
+ font-size: 11.5px;
+ color: #69727b;
+ line-height: 1.5;
+ margin-top: 8px;
+}
+
+#surfaceScaleLabel {
+ font-size: 11.5px;
+ color: #69727b;
+}
+
+#surface {
+ cursor: grab;
+ touch-action: none;
+}
+
+#surface:active {
+ cursor: grabbing;
+}
 
 </style>
 <style id="engineering-theme">
@@ -1430,6 +1530,56 @@ footer a:hover {
 
  <canvas id="surface"></canvas>
 
+<div class="surfaceComparison">
+
+ <div class="surfaceComparisonControl">
+
+  <label>
+   <input
+    type="checkbox"
+    id="showReferenceSurface"
+    checked
+    disabled
+   >
+   Show reference surface
+  </label>
+
+  <span id="surfaceScaleLabel">
+   Normalized stress space
+  </span>
+
+ </div>
+
+ <div class="surfaceComparisonLegend">
+
+  <span class="surfaceLegendItem">
+   <i class="surfaceLegendSolid"></i>
+   <span id="surfaceActiveName">
+    Active material
+   </span>
+  </span>
+
+  <span class="surfaceLegendItem"
+        id="surfaceReferenceLegend"
+        hidden>
+
+   <i class="surfaceLegendWire"></i>
+
+   <span id="surfaceReferenceName">
+    Reference
+   </span>
+
+  </span>
+
+ </div>
+
+ <div id="surfaceComparisonStatus">
+  Use Compare to store a reference material.
+ </div>
+
+</div>
+
+
  <div class="legend">
   <span>σ₁₁ / σ₀</span>
   <span>σ₂₂ / σ₀</span>
@@ -2069,15 +2219,37 @@ function angularPlot(id,p){
 
 // Three-dimensional surface
 
-function buildMesh(p){
- mesh=[];
 
- for(let i=0;i<=32;i++){
+// ==================================================
+// YieldLab v0.9 — 3D yield surface comparison
+// ==================================================
+
+let referenceMesh=[];
+let cachedReference=null;
+let cachedReferenceSection=[];
+let cachedReferenceShear=null;
+
+// --------------------------------------------------
+// Independent surface mesh generation
+// --------------------------------------------------
+
+function createSurfaceMesh(p){
+
+ const result=[];
+
+ const latitudeCount=32;
+ const longitudeCount=64;
+
+ for(let i=0;i<=latitudeCount;i++){
+
   const row=[];
-  const lat=-PI/2+i*PI/32;
 
-  for(let j=0;j<=64;j++){
-   const lon=j*2*PI/64;
+  const lat=
+   -PI/2+i*PI/latitudeCount;
+
+  for(let j=0;j<=longitudeCount;j++){
+
+   const lon=j*2*PI/longitudeCount;
 
    const x=Math.cos(lat)*Math.cos(lon);
    const y=Math.cos(lat)*Math.sin(lon);
@@ -2085,39 +2257,448 @@ function buildMesh(p){
 
    const r=radius(x,y,t,p);
 
-   row.push([x*r,y*r,t*r]);
+   row.push([
+    x*r,
+    y*r,
+    t*r
+   ]);
   }
 
-  mesh.push(row);
+  result.push(row);
+ }
+
+ return result;
+}
+
+function buildMesh(p){
+
+ mesh=createSurfaceMesh(p);
+
+ synchronizeReferenceMesh();
+}
+
+// --------------------------------------------------
+// Reference mesh cache
+// --------------------------------------------------
+
+function synchronizeReferenceMesh(){
+
+ if(!reference){
+
+  referenceMesh=[];
+  cachedReference=null;
+  cachedReferenceSection=[];
+  cachedReferenceShear=null;
+
+  return;
+ }
+
+ if(reference!==cachedReference){
+
+  referenceMesh=createSurfaceMesh(reference);
+
+  cachedReference=reference;
+  cachedReferenceSection=[];
+  cachedReferenceShear=null;
+
+  $("showReferenceSurface").checked=true;
  }
 }
 
-function drawSurface(){
- const {g,w,h}=canvas("surface");
+// --------------------------------------------------
+// Common normalized shear section
+// --------------------------------------------------
 
- if(!mesh.length)return;
+function referenceSectionAt(shear){
 
- const extent=Math.max(
-  ...mesh.flat().map(p=>Math.hypot(...p))
-   .filter(Number.isFinite),1
+ if(!reference)return [];
+
+ if(
+  cachedReferenceShear!==null&&
+  Math.abs(cachedReferenceShear-shear)<1e-12
+ ){
+  return cachedReferenceSection;
+ }
+
+ cachedReferenceShear=shear;
+
+ const limit=radius(0,0,1,reference);
+
+ if(
+  !Number.isFinite(limit)||
+  Math.abs(shear)>limit+1e-10
+ ){
+
+  cachedReferenceSection=[];
+
+  return cachedReferenceSection;
+ }
+
+ cachedReferenceSection=
+  locusPoints(reference,shear);
+
+ return cachedReferenceSection;
+}
+
+// --------------------------------------------------
+// Common spatial scale
+// --------------------------------------------------
+
+function surfaceExtent(data){
+
+ let maximum=0;
+
+ for(const row of data){
+
+  for(const point of row){
+
+   if(!point.every(Number.isFinite))continue;
+
+   maximum=Math.max(
+    maximum,
+    Math.hypot(...point)
+   );
+  }
+ }
+
+ return maximum;
+}
+
+// --------------------------------------------------
+// Reference wireframe
+// --------------------------------------------------
+
+function drawReferenceWireframe(
+ g,data,screen,project,extent
+){
+
+ if(!data.length)return;
+
+ function drawSegment(a,b){
+
+  if(
+   !a.every(Number.isFinite)||
+   !b.every(Number.isFinite)
+  )return;
+
+  const pa=project(a);
+  const pb=project(b);
+
+  const depth=(pa[2]+pb[2])/2;
+
+  const relativeDepth=
+   Math.max(-1,Math.min(1,depth/extent));
+
+  const alpha=
+   0.45+0.32*relativeDepth;
+
+  const color=
+   "rgba(198,93,33,"+alpha+")";
+
+  line(
+   g,
+   [
+    [pa[0],pa[1]],
+    [pb[0],pb[1]]
+   ],
+   color,
+   depth>=0?1.05:0.65
+  );
+ }
+
+ // Constant latitude lines.
+
+ for(let i=2;i<data.length-1;i+=2){
+
+  const row=data[i];
+
+  for(let j=0;j<row.length-1;j++){
+
+   drawSegment(row[j],row[j+1]);
+  }
+ }
+
+ // Constant longitude lines.
+
+ for(let j=0;j<data[0].length-1;j+=4){
+
+  for(let i=0;i<data.length-1;i++){
+
+   drawSegment(
+    data[i][j],
+    data[i+1][j]
+   );
+  }
+ }
+}
+
+// --------------------------------------------------
+// Active material surface
+// --------------------------------------------------
+
+function drawActiveSurface(
+ g,data,project,extent,comparison
+){
+
+ const faces=[];
+
+ for(let i=0;i<data.length-1;i++){
+
+  for(let j=0;j<data[i].length-1;j++){
+
+   const points=[
+    data[i][j],
+    data[i][j+1],
+    data[i+1][j+1],
+    data[i+1][j]
+   ].map(project);
+
+   if(
+    points.flat().some(
+     value=>!Number.isFinite(value)
+    )
+   )continue;
+
+   const depth=
+    points.reduce(
+     (sum,p)=>sum+p[2],0
+    )/4;
+
+   faces.push({
+    points,
+    depth,
+    i
+   });
+  }
+ }
+
+ faces.sort((a,b)=>a.depth-b.depth);
+
+ for(const face of faces){
+
+  const {points,depth,i}=face;
+
+  g.beginPath();
+
+  points.forEach(([x,y],j)=>{
+
+   if(j===0)g.moveTo(x,y);
+   else g.lineTo(x,y);
+
+  });
+
+  g.closePath();
+
+  const light=
+   46+
+   13*depth/extent+
+   7*i/32;
+
+  const alpha=comparison?0.34:0.72;
+
+  g.fillStyle=
+   "hsla(202,43%,"+
+   light+"%,"+alpha+")";
+
+  g.fill();
+
+  g.strokeStyle=comparison
+   ?"rgba(39,81,106,0.12)"
+   :"rgba(39,81,106,0.20)";
+
+  g.lineWidth=0.5;
+  g.stroke();
+ }
+}
+
+// --------------------------------------------------
+// Constant-shear contours
+// --------------------------------------------------
+
+function drawSurfaceSection(
+ g,points,shear,screen,color,dashed
+){
+
+ if(!points||!points.length)return;
+
+ const contour=points.map(([x,y])=>{
+
+  if(!Number.isFinite(x)||!Number.isFinite(y)){
+   return null;
+  }
+
+  return screen([x,y,shear]);
+ });
+
+ const valid=contour.filter(Boolean);
+
+ if(!valid.length)return;
+
+ const first=valid[0];
+
+ const collapsed=valid.every(point=>
+  Math.hypot(
+   point[0]-first[0],
+   point[1]-first[1]
+  )<0.5
  );
 
- const scale=.38*Math.min(w,h)/extent;
+ if(collapsed){
 
- function project(p){
-  const [x,y,z]=p;
+  dot(
+   g,
+   first[0],
+   first[1],
+   color,
+   4.5
+  );
 
-  const X=x*Math.cos(yaw)-y*Math.sin(yaw);
-  const Y=x*Math.sin(yaw)+y*Math.cos(yaw);
+  return;
+ }
+
+ line(
+  g,
+  contour,
+  "rgba(255,255,255,0.88)",
+  3.8,
+  dashed?[6,4]:[]
+ );
+
+ line(
+  g,
+  contour,
+  color,
+  2.2,
+  dashed?[6,4]:[]
+ );
+}
+
+// --------------------------------------------------
+// Comparison information
+// --------------------------------------------------
+
+function updateSurfaceComparisonUI(
+ showReference,hasSection
+){
+
+ const checkbox=$("showReferenceSurface");
+ const legend=$("surfaceReferenceLegend");
+
+ checkbox.disabled=!reference;
+
+ $("surfaceActiveName").textContent=
+  criterionName(current.model)+" · Active";
+
+ legend.hidden=!showReference;
+
+ if(reference){
+
+  $("surfaceReferenceName").textContent=
+   criterionName(reference.model)+
+   " · Reference";
+ }
+
+ const status=$("surfaceComparisonStatus");
+
+ status.style.color="#69727b";
+
+ if(!reference){
+
+  status.textContent=
+   "Use Compare to store a reference material.";
+
+ }else if(!showReference){
+
+  status.textContent=
+   "The reference surface is hidden.";
+
+ }else if(!hasSection){
+
+  status.style.color="#9a5c19";
+
+  status.textContent=
+   "The selected shear section does not intersect the reference surface.";
+
+ }else{
+
+  status.textContent=
+   "Common shear section · σ₁₂ / σ₀ = "+
+   sectionShear.toFixed(3);
+ }
+
+ $("surfaceScaleLabel").textContent=
+  showReference
+   ?"Common normalized scale"
+   :"Normalized stress space";
+}
+
+// --------------------------------------------------
+// Main 3D renderer
+// --------------------------------------------------
+
+function drawSurface(){
+
+ const {g,w,h}=canvas("surface");
+
+ if(!mesh.length||!current)return;
+
+ synchronizeReferenceMesh();
+
+ const showReference=Boolean(
+  reference&&
+  $("showReferenceSurface").checked&&
+  referenceMesh.length
+ );
+
+ const activeExtent=surfaceExtent(mesh);
+
+ const referenceExtent=reference
+  ?surfaceExtent(referenceMesh)
+  :0;
+
+ // Keep the scale fixed when the reference
+ // visibility checkbox is toggled.
+
+ const extent=Math.max(
+  activeExtent,
+  referenceExtent,
+  1
+ );
+
+ const scale=
+  0.38*Math.min(w,h)/extent;
+
+ // Shared orthographic projection.
+
+ function project(point){
+
+  const [x,y,z]=point;
+
+  const X=
+   x*Math.cos(yaw)-
+   y*Math.sin(yaw);
+
+  const Y=
+   x*Math.sin(yaw)+
+   y*Math.cos(yaw);
 
   return [
    w/2+X*scale,
-   h/2-(z*Math.cos(pitch)-Y*Math.sin(pitch))*scale,
-   z*Math.sin(pitch)+Y*Math.cos(pitch)
+
+   h/2-(
+    z*Math.cos(pitch)-
+    Y*Math.sin(pitch)
+   )*scale,
+
+   z*Math.sin(pitch)+
+   Y*Math.cos(pitch)
   ];
  }
 
- const screen=p=>project(p).slice(0,2);
+ const screen=point=>
+  project(point).slice(0,2);
+
+ // Coordinate axes.
 
  const axes=[
   [[1,0,0],"σ₁₁"],
@@ -2126,81 +2707,120 @@ function drawSurface(){
  ];
 
  for(const [axis,label] of axes){
-  const end=axis.map(v=>v*extent*1.2);
-  const start=end.map(v=>-v);
 
-  line(g,[screen(start),screen(end)],"#95999c",1,[4,4]);
+  const end=axis.map(
+   value=>value*extent*1.16
+  );
+
+  const start=end.map(value=>-value);
+
+  line(
+   g,
+   [screen(start),screen(end)],
+   "#929ba3",
+   1,
+   [4,4]
+  );
 
   const [x,y]=screen(end);
-  text(g,label,x,y-5,"center","#33383c");
+
+  text(
+   g,
+   label,
+   x,
+   y-5,
+   "center",
+   "#3e4851"
+  );
  }
 
- const faces=[];
+ // Active material.
 
- for(let i=0;i<32;i++){
-  for(let j=0;j<64;j++){
-   const points=[
-    mesh[i][j],mesh[i][j+1],
-    mesh[i+1][j+1],mesh[i+1][j]
-   ].map(project);
+ drawActiveSurface(
+  g,
+  mesh,
+  project,
+  extent,
+  showReference
+ );
 
-   if(points.flat().some(v=>!Number.isFinite(v)))continue;
+ // Reference material.
 
-   const depth=points.reduce((s,p)=>s+p[2],0)/4;
-   faces.push({points,depth,i});
+ if(showReference){
+
+  drawReferenceWireframe(
+   g,
+   referenceMesh,
+   screen,
+   project,
+   extent
+  );
+ }
+
+ // Active shear section.
+
+ drawSurfaceSection(
+  g,
+  surfaceSection,
+  sectionShear,
+  screen,
+  showReference?"#005b87":"#c65d21",
+  false
+ );
+
+ // Reference shear section.
+
+ let hasReferenceSection=false;
+
+ if(showReference){
+
+  const referenceContour=
+   referenceSectionAt(sectionShear);
+
+  hasReferenceSection=
+   referenceContour.some(
+    point=>point.every(Number.isFinite)
+   );
+
+  if(hasReferenceSection){
+
+   drawSurfaceSection(
+    g,
+    referenceContour,
+    sectionShear,
+    screen,
+    "#c65d21",
+    true
+   );
   }
  }
 
- faces.sort((a,b)=>a.depth-b.depth);
-
- for(const face of faces){
-  const {points,depth,i}=face;
-
-  g.beginPath();
-
-  points.forEach(([x,y],j)=>{
-   if(j===0)g.moveTo(x,y);
-   else g.lineTo(x,y);
-  });
-
-  g.closePath();
-
-  const light=54+18*depth/extent+7*i/32;
-  g.fillStyle="hsl(205,29%,"+light+"%)";
-  g.fill();
-
-  g.strokeStyle="rgba(30,55,72,.19)";
-  g.lineWidth=.45;
-  g.stroke();
- }
-
- 
- // Highlight the constant-shear section on the yield surface.
-
- if (surfaceSection.length) {
-
-    const contour = surfaceSection.map(
-        ([x,y]) => screen([x,y,sectionShear])
-    );
-
-    line(g,contour,"rgba(255,255,255,0.94)",4);
-    line(g,contour,"#C65D21",2.4);
-
-    if (Math.abs(Math.abs(sectionShear)-sectionLimit)<1e-10) {
-
-        const point = screen([0,0,sectionShear]);
-
-        dot(g,point[0],point[1],"#C65D21",5);
-    }
- }
-
+ updateSurfaceComparisonUI(
+  showReference,
+  hasReferenceSection
+ );
 }
+
+// --------------------------------------------------
+// Interactive visibility
+// --------------------------------------------------
+
+$("showReferenceSurface").addEventListener(
+ "change",
+ ()=>{
+
+  if(current&&mesh.length){
+   drawSurface();
+  }
+ }
+);
+
 
 // Update application
 
 
 // ==================================================
-// YieldLab v0.8
+// YieldLab v0.9
 // Plane-stress material diagnostics
 // ==================================================
 
@@ -3280,7 +3900,7 @@ window.addEventListener("resize",draw);
 
 
 // ==================================================
-// YieldLab v0.8 — Yield criteria engine
+// YieldLab v0.9 — Yield criteria engine
 // ==================================================
 
 function activeCriterion(){
@@ -4172,7 +4792,7 @@ function criterionSelfTest(){
  }else{
 
   console.info(
-   "YieldLab v0.8 numerical consistency tests passed."
+   "YieldLab v0.9 numerical consistency tests passed."
   );
  }
 }

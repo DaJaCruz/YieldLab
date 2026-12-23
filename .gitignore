@@ -18,3 +18,6 @@ Thumbs.db
 # Exported results
 YieldLab_CPB06_curves.csv
 YieldLab_*.png
+README_v*_backup.md
+index_v*_backup*.html
+.yieldlab_*.tmp
