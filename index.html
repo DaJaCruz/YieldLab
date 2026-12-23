@@ -228,6 +228,142 @@ footer a:hover{text-decoration:underline}
  header{padding:16px}
  .metric strong{font-size:21px}
 }
+
+/* YieldLab v0.7 — Material diagnostics */
+
+#diagnosticsCard {
+ min-width: 0;
+}
+
+#diagnosticSummary {
+ padding: 11px 12px;
+ margin-bottom: 12px;
+ border-left: 3px solid #68737d;
+ background: #f5f6f7;
+ font-size: 13px;
+ font-weight: 600;
+ line-height: 1.5;
+}
+
+#diagnosticSummary.pass {
+ color: #286044;
+ background: #f0f6f2;
+ border-color: #397654;
+}
+
+#diagnosticSummary.warn {
+ color: #805310;
+ background: #fcf7ed;
+ border-color: #b57a1b;
+}
+
+#diagnosticSummary.error {
+ color: #973b35;
+ background: #fcf2f1;
+ border-color: #b44940;
+}
+
+.diagnosticRow {
+ display: grid;
+ grid-template-columns: 19px minmax(0,1fr);
+ gap: 7px;
+ padding: 10px 0;
+ border-bottom: 1px solid #e3e5e7;
+ align-items: start;
+}
+
+.diagnosticRow:last-child {
+ border-bottom: none;
+}
+
+.diagnosticIcon {
+ font-size: 15px;
+ font-weight: 700;
+ line-height: 1.3;
+ text-align: center;
+}
+
+.diagnosticRow.pass .diagnosticIcon {
+ color: #397654;
+}
+
+.diagnosticRow.warn .diagnosticIcon {
+ color: #aa7016;
+}
+
+.diagnosticRow.error .diagnosticIcon {
+ color: #b44940;
+}
+
+.diagnosticTitle {
+ font-size: 12px;
+ font-weight: 600;
+ color: #272d33;
+ line-height: 1.5;
+}
+
+.diagnosticText {
+ font-size: 11.5px;
+ line-height: 1.55;
+ margin-top: 3px;
+ color: #67717a;
+ overflow-wrap: anywhere;
+}
+
+.diagnosticDetails {
+ margin-top: 14px;
+ font-size: 11.5px;
+ line-height: 1.6;
+ color: #626c75;
+}
+
+.diagnosticDetails summary {
+ cursor: pointer;
+ color: #005b87;
+ font-weight: 600;
+}
+
+.diagnosticDetails p {
+ margin: 9px 0;
+}
+
+#diagnosticNotice {
+ display: none;
+ padding: 14px 16px;
+ margin-bottom: 16px;
+ background: #fcf7ed;
+ border: 1px solid #ead8b8;
+ border-left: 3px solid #b57a1b;
+ font-size: 13px;
+ line-height: 1.6;
+ color: #805310;
+}
+
+#diagnosticNotice.error {
+ background: #fcf2f1;
+ border-color: #e6c6c3;
+ border-left-color: #b44940;
+ color: #973b35;
+}
+
+#diagnosticNotice strong {
+ display: block;
+ margin-bottom: 3px;
+}
+
+body.invalidMaterial .plots {
+ display: none !important;
+}
+
+body.invalidMaterial #diagnosticNotice {
+ padding: 22px;
+}
+
+button:disabled {
+ opacity: 0.45;
+ cursor: not-allowed;
+}
+
 </style>
 <style id="engineering-theme">
 
@@ -888,7 +1024,22 @@ footer a:hover {
   <option value="iso6">Isotropic · CPB06 a = 6</option>
   <option value="asym">Isotropic · Strength differential</option>
   <option value="ortho">Orthotropic · Example</option>
- </select>
+ 
+  <optgroup label="Diagnostic examples">
+   <option value="diag-negative">
+    Negative r-values
+   </option>
+   <option value="diag-asymptote">
+    Asymptotic r-values
+   </option>
+   <option value="diag-unbounded">
+    Unbounded yield locus
+   </option>
+   <option value="diag-shear">
+    Degenerate shear response
+   </option>
+  </optgroup>
+</select>
 
  <div class="control">
   <label>Exponent a <output id="av"></output></label>
@@ -981,10 +1132,55 @@ footer a:hover {
  <div id="status">No dataset loaded</div>
 </section>
 
+
+<section class="card" id="diagnosticsCard">
+
+ <h3>05 / Material diagnostics</h3>
+
+ <div id="diagnosticSummary"
+      role="status"
+      aria-live="polite">
+  Evaluating material...
+ </div>
+
+ <div id="diagnosticList"></div>
+
+ <details class="diagnosticDetails">
+  <summary>About these checks</summary>
+
+  <p>
+   The material response is evaluated under
+   plane-stress conditions.
+  </p>
+
+  <p>
+   Directional properties are sampled between
+   0° and 90° at intervals of 0.25°.
+   Detected sign changes in the thickness
+   strain rate are refined numerically.
+  </p>
+
+  <p>
+   Negative r-values are reported for review.
+   Their physical interpretation depends on
+   the material and loading conditions.
+  </p>
+
+  <p>
+   These checks do not establish experimental
+   validity or guarantee convergence in a
+   finite element simulation.
+  </p>
+
+ </details>
+
+</section>
+
 </aside>
 
 <div class="dashboard">
 
+<div id="diagnosticNotice" role="alert"></div>
 <div id="warning"></div>
 
 <div class="plots">
@@ -1328,7 +1524,11 @@ function directional(theta,p){
  const r=Math.abs(thickness)>1e-8
   ?width/thickness:NaN;
 
- return {theta,tension,compression,r};
+ return {
+  theta,tension,compression,r,
+  width,thickness,
+  flowNorm:Math.hypot(gx,gy,gt)
+ };
 }
 
 // Drawing utilities
@@ -1632,7 +1832,7 @@ function angularPlot(id,p){
  line(g,[[L,Y(1)],[L+W,Y(1)]],GREY,1.5,[5,4]);
 
  const series=(data,key,color,dash=[])=>{
-  line(g,data.map(d=>[X(d.theta),Y(d[key])]),color,2.1,dash);
+  line(g,diagnosticPlotPoints(data,key,X,Y),color,2.1,dash);
  };
 
  if(reference){
@@ -1797,7 +1997,739 @@ function drawSurface(){
 
 // Update application
 
+
+// ==================================================
+// YieldLab v0.7
+// Plane-stress material diagnostics
+// ==================================================
+
+const diagnosticExamples = {
+
+ "diag-negative":{
+  a:2,
+  k:0,
+  c:[
+   1,0,0,
+   0,1,0,
+   0,0,1,
+   1,1,0.35
+  ]
+ },
+
+ "diag-asymptote":{
+  a:2,
+  k:0,
+  c:[
+   3,0,0,
+   0,1,0,
+   0,0,1,
+   1,1,1
+  ]
+ },
+
+ "diag-unbounded":{
+  a:2,
+  k:0,
+  c:[
+   1,0,-1,
+   0,0,0,
+   -1,0,1,
+   1,1,1
+  ]
+ },
+
+ "diag-shear":{
+  a:2,
+  k:0,
+  c:[
+   1,0,0,
+   0,1,0,
+   0,0,1,
+   1,1,0
+  ]
+ }
+
+};
+
+// --------------------------------------------------
+// Diagnostic presets
+// --------------------------------------------------
+
+$("preset").addEventListener("change",function(event){
+
+ const material=diagnosticExamples[this.value];
+
+ if(!material)return;
+
+ event.stopImmediatePropagation();
+
+ setC(material.c.slice());
+
+ $("a").value=material.a;
+ $("k").value=material.k;
+ $("symmetric").checked=true;
+ $("shearSection").value=0;
+
+ draw();
+
+},true);
+
+// --------------------------------------------------
+// Effective plane-stress transformation
+// --------------------------------------------------
+
+function planeStressCondition(c){
+
+ const u=[];
+ const v=[];
+
+ for(let i=0;i<3;i++){
+
+  const j=3*i;
+
+  u.push(
+   (2*c[j]-c[j+1]-c[j+2])/3
+  );
+
+  v.push(
+   (-c[j]+2*c[j+1]-c[j+2])/3
+  );
+ }
+
+ const dot=(x,y)=>
+  x.reduce((s,z,i)=>s+z*y[i],0);
+
+ const aa=dot(u,u);
+ const bb=dot(v,v);
+ const ab=dot(u,v);
+
+ const upper=Math.sqrt(
+  Math.max(
+   0,
+   (aa+bb+Math.hypot(aa-bb,2*ab))/2
+  )
+ );
+
+ const cross=Math.hypot(
+  u[1]*v[2]-u[2]*v[1],
+  u[2]*v[0]-u[0]*v[2],
+  u[0]*v[1]-u[1]*v[0]
+ );
+
+ const lower=upper>0?cross/upper:0;
+
+ const shear=Math.abs(c[11]);
+
+ const maximum=Math.max(upper,shear);
+ const minimum=Math.min(lower,shear);
+
+ const ratio=maximum>0
+  ?minimum/maximum:0;
+
+ return {
+  upper,
+  lower,
+  shear,
+  maximum,
+  minimum,
+  ratio
+ };
+}
+
+// --------------------------------------------------
+// Refine zeros of the thickness strain rate
+// --------------------------------------------------
+
+function refineThicknessRoot(left,right,p){
+
+ let lo=left;
+ let hi=right;
+
+ let flo=directional(lo,p).thickness;
+
+ for(let i=0;i<36;i++){
+
+  const mid=(lo+hi)/2;
+  const fm=directional(mid,p).thickness;
+
+  if(!Number.isFinite(fm))break;
+
+  if(Math.abs(fm)<1e-12)return mid;
+
+  if(flo*fm<=0){
+   hi=mid;
+  }else{
+   lo=mid;
+   flo=fm;
+  }
+ }
+
+ return (lo+hi)/2;
+}
+
+// --------------------------------------------------
+// Material evaluation
+// --------------------------------------------------
+
+function materialDiagnostics(){
+
+ const checks=[];
+
+ const add=(level,title,message)=>{
+  checks.push({level,title,message});
+ };
+
+ const c=names.map(
+  name=>parseFloat($(name).value)
+ );
+
+ const a=Number($("a").value);
+ const k=Number($("k").value);
+ const s=Number($("sigma0").value);
+
+ if(
+  c.some(x=>!Number.isFinite(x))||
+  !Number.isFinite(a)||
+  !Number.isFinite(k)||
+  !Number.isFinite(s)||
+  !(s>0)
+ ){
+  add(
+   "error",
+   "Material parameters",
+   "Enter finite coefficients and a positive reference stress."
+  );
+
+  return {checks,roots:[]};
+ }
+
+ // Convexity of the CPB06 equivalent stress.
+
+ if(a<1||Math.abs(k)>1){
+
+  add(
+   "error",
+   "Convexity",
+   "The standard convexity conditions require a ≥ 1 and |k| ≤ 1."
+  );
+
+  return {checks,roots:[]};
+
+ }else{
+
+  add(
+   "pass",
+   "Convexity",
+   "The analytical CPB06 convexity conditions are satisfied."
+  );
+ }
+
+ if(Math.abs(k)===1){
+
+  add(
+   "error",
+   "Strength differential",
+   "The limiting value |k| = 1 requires additional boundedness checks. Use |k| < 1."
+  );
+
+  return {checks,roots:[]};
+ }
+
+ const p={c,a,k,s};
+
+ p.base=raw(1,0,0,p);
+
+ if(
+  !Number.isFinite(p.base)||
+  !(p.base>1e-10)
+ ){
+
+  add(
+   "error",
+   "Reference stress",
+   "The rolling-direction normalization is zero or numerically singular."
+  );
+
+  return {checks,roots:[]};
+
+ }else{
+
+  add(
+   "pass",
+   "Reference stress",
+   "The rolling-direction normalization is well defined."
+  );
+ }
+
+ const condition=planeStressCondition(c);
+
+ if(
+  !Number.isFinite(condition.ratio)||
+  condition.ratio<=1e-12
+ ){
+
+  let message=
+   "The plane-stress transformation is singular or numerically indistinguishable from singular.";
+
+  if(condition.shear===0){
+
+   message=
+    "C66 = 0. Pure shear produces zero equivalent stress. The yield surface is unbounded in shear.";
+
+  }else if(raw(0,1,0,p)<1e-12){
+
+   message=
+    "Transverse uniaxial loading produces zero equivalent stress. The yield locus is unbounded.";
+  }
+
+  add(
+   "error",
+   "Plane-stress yield surface boundedness",
+   message
+  );
+
+  return {checks,roots:[]};
+
+ }else if(condition.ratio<1e-5){
+
+  add(
+   "warn",
+   "Transformation conditioning",
+   "The transformation is poorly conditioned. Singular value ratio = "+
+   condition.ratio.toExponential(2)+"."
+  );
+
+ }else{
+
+  add(
+   "pass",
+   "Plane-stress yield surface boundedness",
+   "The effective plane-stress transformation has full rank."
+  );
+ }
+
+ // Directional evaluation.
+
+ const samples=[];
+ const roots=[];
+ const negative=[];
+ const invalidStress=[];
+ const invalidFlow=[];
+ const nearZero=[];
+
+ const step=0.25;
+
+ for(let i=0;i<=360;i++){
+
+  const theta=i*step;
+  const d=directional(theta,p);
+
+  samples.push(d);
+
+  if(
+   !Number.isFinite(d.tension)||
+   !Number.isFinite(d.compression)||
+   d.tension<=0||
+   d.compression<=0
+  ){
+   invalidStress.push(theta);
+  }
+
+  if(
+   !Number.isFinite(d.flowNorm)||
+   d.flowNorm<1e-12
+  ){
+   invalidFlow.push(theta);
+  }
+
+  if(
+   Number.isFinite(d.r)&&
+   d.r<-1e-6
+  ){
+   negative.push(d);
+  }
+
+  if(
+   !Number.isFinite(d.r)||
+   Math.abs(d.thickness)<
+   1e-5*Math.max(d.flowNorm,1e-12)
+  ){
+   nearZero.push(theta);
+  }
+
+  if(i>0){
+
+   const previous=samples[i-1];
+
+   if(
+    Number.isFinite(previous.thickness)&&
+    Number.isFinite(d.thickness)&&
+    previous.thickness*d.thickness<0
+   ){
+
+    roots.push(
+     refineThicknessRoot(
+      previous.theta,
+      theta,
+      p
+     )
+    );
+   }
+  }
+
+  if(
+   Number.isFinite(d.thickness)&&
+   Math.abs(d.thickness)<1e-10
+  ){
+   roots.push(theta);
+  }
+ }
+
+ const uniqueRoots=roots
+  .sort((x,y)=>x-y)
+  .filter(
+   (x,i,arr)=>i===0||
+    Math.abs(x-arr[i-1])>0.01
+  );
+
+ const angleList=angles=>
+  angles.slice(0,5)
+   .map(x=>x.toFixed(2)+"°")
+   .join(", ")+
+   (angles.length>5?" …":"");
+
+ // Yield stress.
+
+ if(invalidStress.length){
+
+  add(
+   "error",
+   "Directional yield stress",
+   "Undefined or non-positive yield stress at "+
+   angleList(invalidStress)+"."
+  );
+
+ }else{
+
+  add(
+   "pass",
+   "Directional yield stress",
+   "Finite and positive tensile and compressive stresses at all sampled angles."
+  );
+ }
+
+ // Plastic flow.
+
+ if(invalidFlow.length){
+
+  add(
+   "error",
+   "Plastic flow",
+   "Undefined or vanishing gradient at "+
+   angleList(invalidFlow)+"."
+  );
+
+ }else{
+
+  add(
+   "pass",
+   "Plastic flow",
+   "A finite, non-zero flow direction was obtained at all sampled angles."
+  );
+ }
+
+ // Singular or nearly singular r-values.
+
+ if(uniqueRoots.length){
+
+  const poles=uniqueRoots.filter(theta=>{
+
+   const d=directional(theta,p);
+
+   return Math.abs(d.width)>
+    1e-6*Math.max(d.flowNorm,1e-12);
+  });
+
+  if(poles.length){
+
+   add(
+    "warn",
+    "Asymptotic r-values",
+    "The thickness strain rate approaches zero near θ = "+
+    angleList(poles)+
+    ". The plastic strain ratio becomes unbounded."
+   );
+
+  }else{
+
+   add(
+    "warn",
+    "Undefined r-values",
+    "The thickness strain rate vanishes near θ = "+
+    angleList(uniqueRoots)+
+    ". The strain ratio requires further examination."
+   );
+  }
+
+ }else if(nearZero.length){
+
+  add(
+   "warn",
+   "Potential r-value singularity",
+   "The thickness strain rate approaches zero near θ = "+
+   angleList(nearZero)+"."
+  );
+
+ }else{
+
+  add(
+   "pass",
+   "r-value continuity",
+   "No singularity detected in the sampled angular range."
+  );
+ }
+
+ // Negative r-values.
+
+ if(negative.length){
+
+  const minimum=negative.reduce(
+   (m,d)=>d.r<m.r?d:m
+  );
+
+  add(
+   "warn",
+   "Negative r-values",
+   "Negative values detected at "+
+   negative.length+
+   " sampled orientations. Minimum sampled r = "+
+   minimum.r.toFixed(3)+
+   " at θ = "+
+   minimum.theta.toFixed(2)+"°."
+  );
+
+ }else{
+
+  add(
+   "pass",
+   "r-value sign",
+   "No negative finite r-values detected."
+  );
+ }
+
+ return {
+  checks,
+  roots:uniqueRoots
+ };
+}
+
+// --------------------------------------------------
+// Diagnostic panel
+// --------------------------------------------------
+
+function displayDiagnostics(result){
+
+ const checks=result.checks;
+
+ const errors=checks.filter(
+  x=>x.level==="error"
+ );
+
+ const warnings=checks.filter(
+  x=>x.level==="warn"
+ );
+
+ const status=errors.length
+  ?"error"
+  :warnings.length?"warn":"pass";
+
+ const summary=$("diagnosticSummary");
+ const list=$("diagnosticList");
+ const notice=$("diagnosticNotice");
+
+ summary.className=status;
+
+ summary.textContent=
+  status==="error"
+   ?"Invalid or singular response"
+   :status==="warn"
+    ?"Material requires review"
+    :"All implemented checks passed";
+
+ list.replaceChildren();
+
+ checks.forEach(check=>{
+
+  const row=document.createElement("div");
+
+  row.className=
+   "diagnosticRow "+check.level;
+
+  const icon=document.createElement("div");
+
+  icon.className="diagnosticIcon";
+
+  icon.textContent=
+   check.level==="pass"
+    ?"✓"
+    :check.level==="warn"?"⚠":"✕";
+
+  const content=document.createElement("div");
+  const title=document.createElement("div");
+  const message=document.createElement("div");
+
+  title.className="diagnosticTitle";
+  message.className="diagnosticText";
+
+  title.textContent=check.title;
+  message.textContent=check.message;
+
+  content.append(title,message);
+  row.append(icon,content);
+  list.appendChild(row);
+ });
+
+ notice.replaceChildren();
+
+ if(status==="pass"){
+
+  notice.style.display="none";
+
+ }else{
+
+  notice.style.display="block";
+  notice.className=status;
+
+  const heading=document.createElement("strong");
+
+  heading.textContent=
+   status==="error"
+    ?"Material response cannot be plotted"
+    :"Material diagnostics warning";
+
+  notice.appendChild(heading);
+
+  [...errors,...warnings].forEach(check=>{
+
+   const line=document.createElement("div");
+
+   line.textContent=
+    check.title+" — "+check.message;
+
+   notice.appendChild(line);
+  });
+
+  if(errors.length){
+
+   const help=document.createElement("div");
+
+   help.style.marginTop="10px";
+
+   help.textContent=
+    "Adjust the material coefficients or select another preset to restore the plots.";
+
+   notice.appendChild(help);
+  }
+ }
+
+ document.body.classList.toggle(
+  "invalidMaterial",
+  errors.length>0
+ );
+
+ document.querySelectorAll(
+  'button[onclick="saveReference()"],'+
+  'button[onclick="exportCSV()"]'
+ ).forEach(button=>{
+  button.disabled=errors.length>0;
+ });
+
+ return errors.length===0;
+}
+
+// --------------------------------------------------
+// Prevent false connections across r-value poles
+// --------------------------------------------------
+
+function diagnosticPlotPoints(data,key,X,Y){
+
+ const points=[];
+
+ data.forEach((d,i)=>{
+
+  if(key==="r"&&i>0){
+
+   const previous=data[i-1];
+
+   if(
+    previous.thickness*d.thickness<0||
+    !Number.isFinite(previous.r)||
+    !Number.isFinite(d.r)
+   ){
+    points.push(null);
+   }
+  }
+
+  if(Number.isFinite(d[key])){
+
+   points.push([
+    X(d.theta),
+    Y(d[key])
+   ]);
+
+  }else{
+
+   points.push(null);
+  }
+ });
+
+ return points;
+}
+
+// --------------------------------------------------
+// Rendering controller
+// --------------------------------------------------
+
 function draw(){
+
+ try{
+
+  syncControls();
+
+  $("warning").style.display="none";
+
+  const result=materialDiagnostics();
+
+  if(!displayDiagnostics(result)){
+
+   current=null;
+   curves=[];
+   mesh=[];
+
+   return;
+  }
+
+  renderYieldLab();
+
+ }catch(error){
+
+  current=null;
+
+  displayDiagnostics({
+   checks:[{
+    level:"error",
+    title:"Numerical evaluation",
+    message:error.message
+   }],
+   roots:[]
+  });
+
+  console.error(error);
+ }
+}
+
+
+function renderYieldLab(){
  try{
   syncControls();
   $("warning").style.display="none";
@@ -1841,11 +2773,7 @@ function draw(){
   angularPlot("stress",p);
   angularPlot("rvalue",p);
 
-  if(curves.some(d=>!Number.isFinite(d.r)||d.r<0)){
-   $("warning").textContent=
-    "Some r-values are negative or undefined. Check the material parameters.";
-   $("warning").style.display="block";
-  }
+  
 
  }catch(e){
   $("warning").textContent=e.message;
